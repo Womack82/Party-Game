@@ -93,7 +93,7 @@ section > h2 { margin-bottom: .75rem; }
 /* Assez de hauteur : plateau plus grand */
 @media (min-height: 760px) { .affiches .affiche:nth-child(2):last-child .boite-image, .affiches .affiche:first-child:nth-last-child(2) .boite-image { width: min(23rem, 80vw); bottom: -2.2rem; } }
 @media (hover: hover) { .affiche:hover .boite-image { transform: scale(1.06); } }
-.affiche-ouvrir { display: block; padding: 0; border: 0; background: none; text-align: left; } .affiche-ouvrir::after { content: ""; position: absolute; inset: 0; } .affiches .affiche-texte { position: static; } .affiches .affiche-ouvrir > span { position: relative; z-index: 1; }
+.affiche-ouvrir { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; } .affiche-ouvrir::after { content: ""; position: absolute; inset: 0; } .affiches .affiche-texte { position: static; } .affiches .affiche-ouvrir > span { position: relative; z-index: 1; }
 .affiche-ouvrir:focus-visible { outline: none; } .affiche-ouvrir:focus-visible::after, .choix .affiche:focus-visible { outline: 4px solid var(--affiche-encre); outline-offset: -8px; }
 .btn-regles { min-height: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: 2rem; background: none; font-weight: 700; } .affiche .btn-regles { position: relative; z-index: 2; margin-top: .8rem; font-family: Archivo, Arial, sans-serif; background: var(--affiche); }
 .btn-regles:active { transform: translateY(1px); }
