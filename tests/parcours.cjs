@@ -44,6 +44,16 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.waitForTimeout(400); assert.ok((await b.locator('.phrase').innerText()).includes('Au tour de'), 'rien ne part avant de valider');
   await a.click('[data-o=annuler]'); await a.locator('text=Touche un point').waitFor();
   await toucher(a, .5, .72); await a.click('[data-o=valider]'); await phrase(b, 'À toi de jouer');
+  // Glisser un mur de la réserve juste devant le pion, le déplacer, puis le lâcher hors du plateau
+  const doigt = await b.context().newCDPSession(b), geste = async (type, x, y) => doigt.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const glisser = async (x1, y1, x2, y2, pendant) => { await geste('touchStart', x1, y1); for (let k = 1; k <= 8; k++) await geste('touchMove', x1 + (x2 - x1) * k / 8, y1 + (y2 - y1) * k / 8); if (pendant) await pendant(); await geste('touchEnd'); };
+  assert.equal(await b.locator('.reserve i').count(), 10); await photo(b, 'cor-1c-reserve');
+  const res = await b.locator('.reserve').boundingBox(), pl = await b.locator('.corridor canvas').boundingBox(), depuis = [res.x + res.width / 2, res.y + res.height / 2];
+  await glisser(...depuis, pl.x + pl.width * .5, pl.y + pl.height * .76 + 56, async () => { assert.equal(await b.locator('.reserve i').count(), 9); await photo(b, 'cor-1d-glisse'); });
+  await b.locator('[data-o=poser]:enabled').waitFor(); await photo(b, 'cor-1e-lache');
+  await glisser(pl.x + pl.width * .3, pl.y + pl.height * .5, pl.x + pl.width * .3, pl.y + pl.height * .3); assert.ok(await b.locator('[data-o=poser]').isEnabled());
+  await b.click('[data-o=annuler]'); await b.locator('.reserve').waitFor();
+  await glisser(...depuis, depuis[0], depuis[1] + 90); assert.equal(await b.locator('[data-o=poser]').count(), 0); assert.equal(await b.locator('.reserve i').count(), 10);
   await toucher(b, .5, .45); await b.locator('[data-o=poser]').waitFor();
   await b.click('[data-o=tourner]'); await photo(b, 'cor-2-mur'); await b.click('[data-o=annuler]');
   await b.locator('.corridor').focus(); await b.keyboard.press('ArrowUp'); await b.keyboard.press('Enter');              // mur au centre

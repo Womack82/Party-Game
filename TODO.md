@@ -5,6 +5,7 @@
 
 # Fait
 
+- [x] v1.13 — Corridor : les murs restants sont devant soi, on les glisse sur le plateau
 - [x] v1.12 — Corridor : chaque déplacement se valide avant d'être joué
 - [x] v1.11 — Salon : point centré dans le cercle, choix du nombre avec 2 ou 4 pions dessinés
 - [x] v1.10 — Corridor à quatre : cinq murs chacun, chacun voit le plateau de son côté

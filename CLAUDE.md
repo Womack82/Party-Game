@@ -32,6 +32,7 @@
 - L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, en grand. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
 - Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
+- Corridor : les murs restants sont affichés devant la personne et se glissent sur le plateau (demande d'Alex). Pendant le geste, le mur se tient au-dessus du doigt pour rester visible.
 - Qawale doit ressembler au vrai jeu (photo fournie par Alex) : plateau noir laqué aux emplacements cernés d'un filet clair, galets bordeaux et bois clair, galets neutres moutarde. Fond vert-gris de sentier, titres en Titan One. Règles : la pierre du dessous tombe en premier, pas de diagonale, pas de demi-tour immédiat, 2 pierres neutres par coin.
 - Puissance 4 et Morpion ont été retirés à la demande d'Alex (24/12/2026) : ne pas les remettre ni les proposer.
 - Icône choisie par Alex (24/12/2026) : « Face à face », deux pions tête-bêche noir et sable. Source : `public/icons/icon.svg` ; après une retouche, `node outils/icones.cjs` et augmenter `?v=` dans `index.html` et le manifeste.
