@@ -1,6 +1,6 @@
-# Party Game — v1.1
+# Party Game — v1.2
 
-Des jeux à deux ou à plusieurs, chacun sur son téléphone, avec ou sans télé, côte à côte ou à distance.
+Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
 
 ## Jouer
@@ -9,7 +9,7 @@ Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflar
 2. Sur place, l'autre personne scanne le QR code. À distance, touche **Envoyer le lien** (texto, Messenger…).
 3. Touche **Jouer**. On peut ensuite changer de jeu sans refaire de salon, et les victoires s'additionnent.
 
-- **Télé** (facultatif) : ouvre `/tele` dans le navigateur de la télé, ou d'un ordinateur branché dessus. Elle affiche le QR code, puis le plateau en grand. Si un salon est déjà ouvert, on tape son code sur la télé.
+- **Télé** : seulement pour les jeux qu'Alex désignera. Aucun pour l'instant, donc l'app n'en parle pas. L'écran `/tele` existe déjà ; il sera proposé à l'accueil dès qu'un jeu aura `tele: true` dans `public/js/jeux/`.
 - **À plus de deux** : les autres regardent. Qui gagne reste, l'autre passe au bout de la file.
 - **Coupure ou page fermée** : on retrouve sa place en rouvrant l'app. Depuis un autre téléphone, il suffit d'entrer le même prénom.
 - Un salon est effacé après 48 h sans visite.
@@ -57,4 +57,4 @@ outils/              fabrique les textures de bois et les icônes PNG
 4. Donner son ambiance au jeu dans `style.css` : `body[data-jeu=mon-jeu]` pour le tapis, `.boite[data-jeu=mon-jeu]` pour la boîte.
 5. Tester ses règles dans `tests/salon.test.js`.
 
-Le modèle actuel convient aux jeux à deux, chacun son tour. Les jeux de groupe avec télé (quiz, dessin…) demanderont d'ajouter des parties à nombre de joueurs variable et des chronos dans `src/salon.js`.
+Le modèle actuel convient aux jeux à deux, chacun son tour. Les jeux de groupe (quiz, dessin…) demanderont d'ajouter des parties à nombre de joueurs variable et des chronos dans `src/salon.js`.

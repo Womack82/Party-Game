@@ -3,7 +3,7 @@ import { JEUX, jeu } from './jeux/index.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.1'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.2'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -215,7 +215,7 @@ function accueil() {
     <section aria-labelledby="t-deux"><h2 id="t-deux">À deux</h2>
       <div class="etagere">${JEUX.map(j => boite(j, `data-a="ouvrir" data-id="${j.id}"`)).join('')}</div></section>
     <section class="entrer">${champCode('Quelqu’un t’a donné un code ?')}</section>
-    <section class="sur-tele">${icone('tele')}<p>Pour jouer sur la télé, ouvre <a href="/tele">${h(location.host)}/tele</a> dans son navigateur, ou envoie-lui l’écran d’un ordinateur.</p></section>
+    ${JEUX.some(j => j.tele) ? `<section class="sur-tele">${icone('tele')}<p>Pour jouer sur la télé, ouvre <a href="/tele">${h(location.host)}/tele</a> dans son navigateur, ou envoie-lui l’écran d’un ordinateur.</p></section>` : ''}
     <footer>${S.nom ? `<button class="lien" data-a="nom">Tu joues sous le nom ${h(S.nom)}. Changer</button>` : ''}<span>${VERSION}</span></footer>
   </main>`;
 }

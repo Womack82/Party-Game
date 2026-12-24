@@ -2,7 +2,8 @@
 
 ## Le projet
 
-- App qui regroupe de nombreux jeux à deux ou à plusieurs. Chacun joue sur son téléphone, certains jeux utilisent la télé, et on peut jouer à distance.
+- App qui regroupe de nombreux jeux à deux ou à plusieurs. Chacun joue sur son téléphone, et on peut jouer à distance.
+- **Pas de télé par défaut** : Alex précise lui-même quels jeux en ont besoin (24/12/2026). Ne jamais en ajouter ni en parler dans l'app sans sa demande. Pour un jeu désigné : `tele: true` dans son fichier de `public/js/jeux/`.
 - Surtout sur **iPhone**. Interface en **français**, tutoiement. PWA sans framework ni compilation.
 - Cloudflare Workers + Durable Objects (comme `blind-test`), pas GitHub Pages : les parties en direct demandent un serveur.
 - Blind Test et Loups-garous restent des apps séparées (choix d'Alex, 24/12/2026).
