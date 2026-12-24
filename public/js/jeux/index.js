@@ -3,6 +3,7 @@
 //   exemple (état montré sur la boîte) ou image (photo de la boîte),
 //   dernier(etat) → { place, texte } du dernier coup, pour les lecteurs d'écran,
 //   detail(etat, place) (facultatif) : petit texte à côté du nom,
+//   groupe: true (facultatif) : jeu à plusieurs ; le filtre « À deux / En groupe » apparaît alors à l'accueil,
 //   tele: true (facultatif) : ce jeu se joue avec une télé. L'accueil explique alors comment l'ouvrir,
 //   creer(el, jouer, { ma, tele }) → { maj(partie, actif), fermer() (facultatif) } }. jouer = null si on ne fait que regarder.
 import corridor from './corridor.js';

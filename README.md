@@ -1,11 +1,11 @@
-# Party Game — v1.2
+# Party Game — v1.3
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
 
 ## Jouer
 
-1. Ouvre l'app et choisis une boîte : ça crée un **salon** avec un code à 4 chiffres.
+1. Ouvre l'app et choisis un jeu : ça crée un **salon** avec un code à 4 chiffres.
 2. Sur place, l'autre personne scanne le QR code. À distance, touche **Envoyer le lien** (texto, Messenger…).
 3. Touche **Jouer**. On peut ensuite changer de jeu sans refaire de salon, et les victoires s'additionnent.
 
@@ -54,7 +54,7 @@ outils/              fabrique les textures de bois et les icônes PNG
 1. `src/jeux/mon-jeu.js` : les règles (`creer`, `jouer`, `resultat`). Si le jeu a des secrets, ajouter `vue(etat, place)` : elle ne renvoie que ce que cette personne a le droit de voir.
 2. `public/js/jeux/mon-jeu.js` : le nom, le texte de la boîte et le plateau.
 3. L'ajouter dans les deux fichiers `index.js`.
-4. Donner son ambiance au jeu dans `style.css` : `body[data-jeu=mon-jeu]` pour le tapis, `.boite[data-jeu=mon-jeu]` pour la boîte.
+4. Donner son ambiance au jeu dans `style.css` : `[data-jeu=mon-jeu]` pour les couleurs de l'affiche et du tapis.
 5. Tester ses règles dans `tests/salon.test.js`.
 
 Le modèle actuel convient aux jeux à deux, chacun son tour. Les jeux de groupe (quiz, dessin…) demanderont d'ajouter des parties à nombre de joueurs variable et des chronos dans `src/salon.js`.

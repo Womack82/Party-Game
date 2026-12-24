@@ -3,7 +3,7 @@ import { JEUX, jeu } from './jeux/index.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.2'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.3'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -55,8 +55,8 @@ async function creerSalon(tele, jeuChoisi) {
     const r = await fetch('/api/salons', { method: 'POST' });
     const d = await r.json();
     if (!r.ok) throw new Error(d.erreur);
-    aller((tele ? '/tele/' : '/') + d.code, tele);
     S.jeuVoulu = jeuChoisi;
+    aller((tele ? '/tele/' : '/') + d.code, tele);
   } catch (e) {
     S.erreur = e.message && !(e instanceof TypeError) ? e.message : 'Pas de connexion Internet. Vérifie le réseau, puis réessaie.';
     rendre();
@@ -141,6 +141,7 @@ function recevoir(m) {
   }
   if (m.t !== 'salon') return;
   const avant = S.vue; S.vue = m;
+  if (m.partie && m.partie.ma !== null) memoire.ecrire('dernier-jeu', m.jeu);
   if (m.partie?.resultat && avant?.partie && !avant.partie.resultat) {
     const { gagnant } = m.partie.resultat;
     if (gagnant !== null && (m.partie.ma === null || m.partie.ma === gagnant)) setTimeout(() => son.victoire(), 700);
@@ -181,9 +182,6 @@ const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
 const htmlDernier = () => (S.dernier ? `<button class="btn contour large" data-a="revenir">Revenir dans le salon ${S.dernier}</button>` : '');
 const imageBoite = j => (j.image ? `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>` : `<span class="boite-image" data-exemple="${j.id}" aria-hidden="true"></span>`);
-const boite = (j, attrs) => `<button class="boite" data-jeu="${j.id}" ${attrs}>
-  ${imageBoite(j)}
-  <span class="boite-nom">${j.nom}</span><span class="boite-resume">${j.resume}</span></button>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData(lienSalon()); q.make(); return `<div class="qr" role="img" aria-label="QR code pour entrer dans le salon ${S.code}">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const champCode = texte => `<form class="code-form" data-f="code"><label for="code">${texte}</label>
   <div><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></div></form>`;
@@ -207,16 +205,22 @@ const plaque = i => {
 };
 
 // ------------------------------------------------------------------ écrans
+// Une bande du mur d'affiches : les couleurs, l'écriture et le plateau du jeu
+const affiche = (j, attrs, infos) => `<button class="affiche" data-jeu="${j.id}" ${attrs}><span class="affiche-texte"><span class="affiche-nom">${j.nom}</span>${infos ? `<span class="affiche-infos">${infos}</span>` : ''}</span>${imageBoite(j)}</button>`;
+const FILTRES = { tous: 'Tous', duo: 'À deux', groupe: 'En groupe' };
+const genre = j => (j.groupe ? 'groupe' : 'duo');
 function accueil() {
-  return `<main class="page accueil">
-    <header class="enseigne"><h1>Party Game</h1><p>Choisis une boîte, puis invite quelqu’un.</p></header>
-    ${S.erreur ? htmlErreur() : ''}
-    <div id="dernier">${htmlDernier()}</div>
-    <section aria-labelledby="t-deux"><h2 id="t-deux">À deux</h2>
-      <div class="etagere">${JEUX.map(j => boite(j, `data-a="ouvrir" data-id="${j.id}"`)).join('')}</div></section>
-    <section class="entrer">${champCode('Quelqu’un t’a donné un code ?')}</section>
+  // La dernière partie jouée passe en premier, en grand
+  const joue = memoire.lire('dernier-jeu'), filtrer = new Set(JEUX.map(genre)).size > 1, f = filtrer ? S.filtre || 'tous' : 'tous';
+  const jeux = JEUX.filter(j => f === 'tous' || genre(j) === f).sort((a, b) => (b.id === joue) - (a.id === joue));
+  return `<main class="mur">
+    <header><h1>Party Game</h1>
+    ${filtrer ? `<nav aria-label="Filtrer les jeux">${Object.entries(FILTRES).map(([k, t]) => `<button data-a="filtre" data-id="${k}" aria-pressed="${k === f}">${t}</button>`).join('')}</nav>` : '<p>Choisis un jeu, puis invite quelqu’un.</p>'}
+    ${S.erreur ? htmlErreur() : ''}<div id="dernier">${htmlDernier()}</div></header>
+    <div class="affiches">${jeux.map(j => affiche(j, `data-a="ouvrir" data-id="${j.id}"`, `${j.id === joue ? 'Ta dernière partie' : j.resume}`)).join('')}</div>
+    <div class="bas"><form class="rejoindre" data-f="code"><label for="code">Un code ?</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></form>
     ${JEUX.some(j => j.tele) ? `<section class="sur-tele">${icone('tele')}<p>Pour jouer sur la télé, ouvre <a href="/tele">${h(location.host)}/tele</a> dans son navigateur, ou envoie-lui l’écran d’un ordinateur.</p></section>` : ''}
-    <footer>${S.nom ? `<button class="lien" data-a="nom">Tu joues sous le nom ${h(S.nom)}. Changer</button>` : ''}<span>${VERSION}</span></footer>
+    <footer>${S.nom ? `<button class="lien" data-a="nom">Tu joues sous le nom ${h(S.nom)}. Changer</button>` : ''}<span>${VERSION}</span></footer></div>
   </main>`;
 }
 function ecranNom() {
@@ -242,7 +246,7 @@ function table() { // le salon, avant la partie
       <button class="btn clair" data-a="inviter">${icone('inviter')}<span>Envoyer le lien</span></button></div>${qr()}</section>
     <section aria-labelledby="t-table"><h2 id="t-table">Autour de la table</h2>${htmlPersonnes(true)}</section>
     <section aria-labelledby="t-jeu"><h2 id="t-jeu">Le jeu</h2>
-      <div class="etagere">${JEUX.map(j => boite(j, `data-a="jeu" data-id="${j.id}" aria-pressed="${j.id === v.jeu}"`)).join('')}</div></section>
+      <div class="choix">${JEUX.map(j => affiche(j, `data-a="jeu" data-id="${j.id}" aria-pressed="${j.id === v.jeu}"`)).join('')}</div></section>
     <div class="action"><button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? `Jouer ${jeu(v.jeu).invitation}` : 'En attente d’une autre personne'}</button>
     ${pret && v.personnes.filter(p => p.la).length > v.requis ? `<p>Cette partie : ${h(liste(v.prochaines.map(nomDe)))}. Qui gagne reste.</p>` : ''}</div>
   </main>`;
@@ -280,7 +284,8 @@ const cadreTele = () => `<main class="tele tele-partie"><div class="plateau"></d
 let dernierHtml = '';
 function rendre() {
   const enPartie = S.vue?.partie && (S.ecran === 'salon' || S.ecran === 'tele');
-  document.body.dataset.jeu = S.vue?.jeu && S.ecran !== 'accueil' ? S.vue.jeu : '';
+  // Dans un salon, l'app prend l'ambiance du jeu ; sinon elle reste neutre
+  document.body.dataset.jeu = S.ecran === 'accueil' ? '' : S.vue?.jeu || S.jeuVoulu || (S.ecran === 'nom' && jeu(S.suite)?.id) || '';
   const fond = getComputedStyle(document.body).getPropertyValue('--feutre').trim();
   document.querySelector('meta[name=theme-color]').content = fond;
   garderEcran();
@@ -320,6 +325,7 @@ const gestes = {
     if (S.nom) return creerSalon(false, b.dataset.id);
     S.suite = b.dataset.id; S.ecran = 'nom'; S.erreur = ''; rendre();
   },
+  filtre(b) { S.filtre = b.dataset.id; rendre(); },
   nom() { S.ecran = 'nom'; S.suite = null; S.erreur = ''; rendre(); },
   annuler() { aller('/'); },
   revenir() { aller('/' + S.dernier); },

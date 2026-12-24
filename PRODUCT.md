@@ -13,6 +13,6 @@ Aujourd'hui : Corridor, Puissance 4 et Morpion (à deux). Prévus : autres duels
 
 ## Brand commitments
 - Chaque jeu a sa propre ambiance ; Puissance 4 et Morpion sont des jeux de société classiques en bois.
-- La direction artistique de la page centrale reste à choisir.
+- Page centrale : le mur d'affiches, une bande par jeu.
 - Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis.
 - Interface en français.

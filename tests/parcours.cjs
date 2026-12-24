@@ -80,14 +80,14 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
 
   // Retour arrière, reprise, puis départ
   await a.goto(BASE); await a.click(`text=Revenir dans le salon ${code}`); await a.locator('.creux').first().waitFor();
-  await a.click('[data-a=sortir]'); await a.click('#q-oui'); await a.locator('.enseigne').waitFor();
+  await a.click('[data-a=sortir]'); await a.click('#q-oui'); await a.locator('.mur').waitFor();
   await c.locator('.invitation').waitFor(); assert.equal(await c.locator('.personnes li').count(), 2);
   const debord = await c.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(debord <= 0, 'débordement horizontal');
 
   // Salon inexistant
   await a.goto(BASE + '/1000'); await a.locator('.erreur', { hasText: 'fermé' }).waitFor();
   // Ouvrir un salon depuis une boîte
-  await a.click('.boite[data-jeu=morpion]'); await a.locator('[data-id=morpion][aria-pressed=true]').waitFor();
+  await a.click('.affiche[data-jeu=morpion]'); await a.locator('[data-id=morpion][aria-pressed=true]').waitFor();
   // iPhone SE : la partie tient sans défiler
   await b.setViewportSize({ width: 320, height: 568 });
   await b.click('[data-id=puissance4]'); await b.locator('text=Jouer au Puissance 4').waitFor(); await b.click('[data-a=lancer]'); await b.locator('.p4-face').waitFor(); await photo(b, 'tel-8-petit');

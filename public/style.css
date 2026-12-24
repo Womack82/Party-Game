@@ -1,8 +1,9 @@
+@font-face { font-family: Archivo; src: url(/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: Caprasimo; src: url(/fonts/caprasimo-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Gabarito; src: url(/fonts/gabarito-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 
-/* Toutes les couleurs sont ici. Chaque jeu peut changer le tapis (--feutre…) : voir body[data-jeu]. */
-:root {
+/* Toutes les couleurs sont ici : d'abord le bois (jeux de société), puis chaque jeu, puis l'accueil neutre. */
+:root, .affiche {
   --feutre: #17392f; --feutre-haut: #20493c; --feutre-bas: #0f2821;
   --texte: #f0f5ec; --texte-doux: #b4cabd;
   --encre: #2b160c; --encre-douce: #5b3a22;
@@ -14,8 +15,14 @@
   --titre: Caprasimo, Georgia, serif; --corps: Gabarito, system-ui, sans-serif;
   --sortie: cubic-bezier(.16, 1, .3, 1);
 }
-body[data-jeu=corridor] { --feutre: #2c3a24; --feutre-haut: #42543a; --feutre-bas: #1a2415; --texte-doux: #c3cfb6; }
-body[data-jeu=morpion] { --feutre: #1c3150; --feutre-haut: #274269; --feutre-bas: #121f35; --texte-doux: #b7c6dc; }
+[data-jeu=corridor] { --affiche: #ecc182; --affiche-encre: #4a1712; --feutre: #2c3a24; --feutre-haut: #42543a; --feutre-bas: #1a2415; --texte-doux: #c3cfb6; }
+[data-jeu=puissance4] { --affiche: #17392f; --affiche-encre: #ecca92; }
+[data-jeu=morpion] { --affiche: #24457a; --affiche-encre: #fbe6bd; --feutre: #1c3150; --feutre-haut: #274269; --feutre-bas: #121f35; --texte-doux: #b7c6dc; }
+/* Accueil et écrans sans jeu : noir sur blanc, pour laisser parler les affiches */
+body[data-jeu=""] {
+  --feutre: #fff; --feutre-haut: #fff; --feutre-bas: #fff; --texte: #111; --texte-doux: #5c5c5c; --encre: #fff; --erable: #111; --erable-clair: #111; --voile: #e9e9e9;
+  --titre: Archivo, Arial, sans-serif; --corps: Archivo, Arial, sans-serif;
+}
 
 * { box-sizing: border-box; }
 html { background: var(--feutre-bas); -webkit-text-size-adjust: 100%; }
@@ -65,28 +72,46 @@ dialog p { margin: .5rem 0 1.25rem; } dialog form { display: grid; gap: .75rem; 
 /* ---------------------------------------------------------------- pages téléphone */
 .page { display: flex; flex-direction: column; gap: 1.75rem; width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 1.25rem); }
 section > h2 { margin-bottom: .75rem; }
-.enseigne { padding-top: 1rem; } .enseigne h1 { font-size: clamp(3rem, 15.5vw, 4.4rem); line-height: .95; color: var(--erable); letter-spacing: -.02em; text-shadow: 0 3px 0 var(--encre-douce), 0 8px 14px var(--ombre); }
-.enseigne p { margin-top: .75rem; font-size: 1.125rem; }
+/* Le mur d'affiches : une bande par jeu. Les bandes remplissent l'écran, la première est la plus grande. */
+.mur { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; --bord: max(1.25rem, calc(50vw - 30rem)); }
+.mur header { padding: calc(env(safe-area-inset-top) + 1.75rem) var(--bord) 1.25rem; } .mur h1, .nom h1 { font-weight: 800; font-stretch: 125%; letter-spacing: -.035em; }
+.mur h1 { font-size: clamp(2.35rem, 11.6vw, 4.5rem); line-height: .9; } .mur header p { margin-top: .7rem; font-size: 1.125rem; } .mur header .erreur, #dernier:not(:empty) { margin-top: 1rem; }
+.mur nav { display: flex; gap: 1.4rem; margin: .5rem 0 -.6rem; } .mur nav button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--texte-doux); font-weight: 700; } .mur nav [aria-pressed=true] { color: var(--texte); border-color: currentColor; }
+.affiches { flex: 1; display: flex; flex-direction: column; }
+.affiche { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; flex: 1 0 8.25rem; padding: 0 var(--bord); border: 0; background: var(--affiche); color: var(--affiche-encre); text-align: left; }
+.affiches .affiche:first-child { flex: 1.7 0 13.5rem; }
+.affiche-texte { position: relative; z-index: 1; min-width: 0; } .affiche-nom { display: block; font: 400 2.1rem/.95 Caprasimo, Georgia, serif; } .affiche-infos { display: block; margin-top: .5rem; font: 500 1.0625rem/1.25 Archivo, Arial, sans-serif; }
+.affiches .affiche:first-child .affiche-nom { font-size: clamp(2.5rem, 12.6vw, 4.5rem); white-space: nowrap; }
+.affiche .boite-image { flex: none; margin: 0; width: 8.25rem; transition: transform .5s var(--sortie); } .affiche[data-jeu=morpion] .boite-image { width: 6.4rem; margin-right: .9rem; }
+.affiche[data-jeu=corridor] .boite-image { width: 10rem; margin-right: -1rem; }
+@media (max-width: 370px) { .affiche-nom { font-size: 1.75rem; } .affiche .boite-image { width: 6.4rem; } .affiche[data-jeu=morpion] .boite-image { width: 5.4rem; margin-right: .5rem; } .affiche[data-jeu=corridor] .boite-image { width: 8rem; } .affiches .affiche:not(:first-child) { min-height: 9rem; } }
+/* La grande affiche : le plateau déborde du cadre */
+.affiches .affiche:first-child { align-items: flex-start; padding-top: 1.4rem; } .affiches .affiche:first-child .affiche-texte { max-width: 60%; }
+.affiches .affiche:first-child .boite-image { position: absolute; right: calc(var(--bord) - 3.4rem); bottom: -1.6rem; width: min(17rem, 66vw); margin: 0; }
+.affiches .affiche:first-child:not([data-jeu=corridor]) .boite-image { bottom: -3.4rem; right: calc(var(--bord) - 2rem); width: min(12.5rem, 50vw); transform: rotate(-7deg); }
+@media (hover: hover) { .affiche:hover .boite-image { transform: scale(1.06); } .affiches .affiche:first-child:not([data-jeu=corridor]):hover .boite-image { transform: rotate(-3deg) scale(1.04); } }
+.affiche:focus-visible { outline: 4px solid var(--affiche-encre); outline-offset: -8px; }
+.bas { padding: 1rem var(--bord) calc(env(safe-area-inset-bottom) + .5rem); border-top: 2px solid var(--texte); }
+.rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: 6.4rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
+body[data-jeu=""] .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] .clair { background: var(--texte); box-shadow: none; } body[data-jeu=""] .contour { border-color: var(--texte); }
+/* Dans le salon : les mêmes affiches, en petit, pour changer de jeu */
+.choix { display: grid; gap: .5rem; } .choix .affiche { min-height: 4.5rem; flex: none; padding: 0 1rem 0 3.4rem; border-radius: .6rem; } .choix .affiche-nom { font-size: 1.45rem; }
+.choix .boite-image, .choix .affiche[data-jeu] .boite-image { width: 5rem; margin: 0 0 -1.6rem; align-self: flex-start; padding-top: .6rem; } .choix .affiche[data-jeu=corridor] .boite-image { width: 6.4rem; padding: 0; margin-right: -.6rem; }
+.choix .affiche::before { content: ""; position: absolute; left: 1rem; width: 1.4rem; height: 1.4rem; border: 2px solid currentColor; border-radius: 50%; } .choix [aria-pressed=true]::after { content: ""; position: absolute; left: 1.35rem; width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; }
+.choix [aria-pressed=true] { box-shadow: 0 0 0 3px var(--feutre-bas), 0 0 0 6px var(--texte); }
 #dernier:empty { display: none; }
 
-/* L'étagère : des boîtes de jeux debout sur une planche de noyer */
-.etagere { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 .75rem; padding: 0 .75rem 1.1rem; }
-.etagere::after { content: ""; position: absolute; inset: auto -.25rem 0; height: 1.1rem; border-radius: 3px; background: url(/img/noyer.webp) 0 30%/900px var(--noyer); box-shadow: inset 0 2px 0 var(--noyer-clair), 0 10px 14px -4px var(--ombre-forte); }
+/* Boîte du jeu, sur l'écran de la télé */
 .boite {
   --boite: #225a49; position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: .75rem; border: 0; border-radius: 6px 6px 2px 2px; text-align: left; color: var(--texte);
   background: linear-gradient(100deg, var(--reflet), transparent 9% 92%, var(--ombre)), var(--boite); box-shadow: inset 0 0 0 1px var(--reflet), 0 -2px 10px var(--ombre); transition: transform .3s var(--sortie);
 }
-.boite[data-jeu=corridor] { --boite: #7a2a20; flex: 1 0 100%; }
+.boite[data-jeu=corridor] { --boite: #7a2a20;  }
 .boite-image img { display: block; width: 100%; height: auto; }
-.boite[data-jeu=puissance4] { --boite: #2b6b57; flex-grow: 1.55; }
+.boite[data-jeu=puissance4] { --boite: #2b6b57;  }
 .boite[data-jeu=morpion] { --boite: #2f5590; }
 .boite-image { display: block; margin-bottom: .75rem; pointer-events: none; }
 .boite-nom { font-size: 1.4rem; } .boite-resume { margin-top: .3rem; font-size: 1rem; line-height: 1.25; }
-.boite:active { transform: translateY(-4px); }
-@media (hover: hover) { button.boite:hover { transform: translateY(-6px); } }
-.boite[aria-pressed=false] { filter: saturate(.55) brightness(.62); }
-.boite[aria-pressed=true] { transform: translateY(-6px); box-shadow: inset 0 0 0 3px var(--erable), 0 10px 14px var(--ombre); }
-
 .code-form label { display: block; margin-bottom: .6rem; font-weight: 600; }
 .code-form div { display: flex; gap: .6rem; } .code-form input { flex: 1; min-width: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
 .sur-tele { display: flex; gap: .8rem; color: var(--texte-doux); } .sur-tele a { color: var(--texte); text-underline-offset: .2em; overflow-wrap: anywhere; }
@@ -100,7 +125,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .personnes li { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; border-bottom: 1px solid var(--feutre-haut); font-size: 1.125rem; font-weight: 600; }
 .personnes b { font-weight: 500; font-size: 1rem; color: var(--erable); } .personnes .absente span, .personnes em { color: var(--texte-doux); font-style: normal; font-weight: 400; }
 .action { display: grid; gap: .75rem; justify-items: center; margin-top: auto; text-align: center; } .action p { color: var(--texte-doux); }
-.salon { gap: 1.4rem; padding-bottom: 0; } .salon .boite[data-jeu] { flex: 1 1 0; padding: .5rem; } .salon .etagere { column-gap: .5rem; padding-inline: .25rem; } .salon .boite-resume { display: none; } .salon .boite-image { margin-bottom: .5rem; } .salon .boite-nom { font-size: 1.1rem; }
+.salon { gap: 1.4rem; padding-bottom: 0; }
 .salon .action { position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: .9rem 1rem calc(env(safe-area-inset-bottom) + 1rem); background: var(--feutre-bas); }
 
 /* ---------------------------------------------------------------- partie */

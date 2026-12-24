@@ -27,11 +27,11 @@
 
 ## Design
 
-- L'accueil est une étagère de boîtes de jeux sur un tapis de feutre. **Chaque jeu a sa propre ambiance** (tapis, matières), déclarée par `data-jeu`.
-- Page centrale : direction artistique à choisir par Alex. Canvas : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
+- L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, en grand. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
+- Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
 - Puissance 4 et Morpion : jeu de société classique en bois (noyer, érable, rouge laqué).
-- Titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
+- Jeux en bois : titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
 - Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.
 - Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis, textes de remplissage.
 - Zones à toucher d'au moins 44 px, texte d'au moins 16 px, contraste 4.5:1, `prefers-reduced-motion` respecté.
