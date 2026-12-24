@@ -41,7 +41,7 @@ export async function creerBase(el, { azimut, hauteur, champ, coins, sens = 1, t
   const pm = new T.PMREMGenerator(rendu); scene.environment = pm.fromScene(studio, .03).texture; scene.environmentIntensity = .55; pm.dispose();
   const soleil = new T.DirectionalLight(0xfff0dc, 2.6); soleil.position.set(-5, 11, -3.5).applyAxisAngle(new T.Vector3(0, 1, 0), tour);
   soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.radius = 3; soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .02;
-  Object.assign(soleil.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 24 });
+  Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 2, far: 24 });
   scene.add(soleil, new T.AmbientLight(0xffe9d6, .35));
 
   const mat = (map, color, roughness, echelle = .12, u = .5, v = .5) => {

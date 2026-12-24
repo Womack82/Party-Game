@@ -12,7 +12,7 @@ export async function creerScene(el, { vue, place, nb = 2, avecReserve = false }
   const photo = vue === 'photo', cote = N + 2 * MARGE - .2, d = cote / 2, axeY = new T.Vector3(0, 1, 0);
   const base = await creerBase(el, {
     azimut: photo ? .5 : angle, hauteur: photo ? .82 : 1.12, champ: photo ? 24 : 14, tour: photo ? 0 : angle, solY: -.38,
-    coins: [-d, d].flatMap(x => [-d, d].flatMap(z => [-.38, photo ? .5 : .3].map(y => new T.Vector3(x, y, z)))).concat(avecReserve ? [-d, d].map(x => new T.Vector3(x, -.38, d + 2.65).applyAxisAngle(axeY, angle)) : []),
+    coins: [-d, d].flatMap(x => [-d, d].flatMap(z => [-.38, photo ? .5 : .3].map(y => new T.Vector3(x, y, z)))).concat(avecReserve ? [-d, d].map(x => new T.Vector3(x, -.38, d + 3.48).applyAxisAngle(axeY, angle)) : []),
   });
   const { scene, noyer, erable, rouge, mat, maille, dessiner, bouger } = base;
   const M = {
@@ -88,10 +88,10 @@ export async function creerScene(el, { vue, place, nb = 2, avecReserve = false }
     reserve(n) {
       if (table.children.length === n) return;
       table.clear();
-      for (let k = 0; k < n; k++) { const o = maille(gMur, M.mur); o.position.set((k - (n - 1) / 2) * .86, -.38, d + 1.7); o.rotation.y = Math.PI / 2 - .32; table.add(o); }
+      for (let k = 0; k < n; k++) { const o = maille(gMur, M.mur); o.position.set((k - (n - 1) / 2) * .86, -.38, d + 2.53); o.rotation.y = Math.PI / 2 - .32; table.add(o); }
       dessiner();
     },
-    dansReserve(e) { const p = avecReserve && base.viser(e, -.38); return !!p && versMoi(p).z > d + .3; },
+    dansReserve(e) { const p = avecReserve && base.viser(e, -.38); return !!p && versMoi(p).z > d + .7; },
     // Le mur suit le doigt tant qu'il n'est pas au-dessus du plateau
     porter(e, sens) { const p = base.viser(e, 0); if (!p) return; fantome.visible = true; fantome.position.set(p.x, .1, p.z); fantome.rotation.y = sens === 'h' ? 0 : Math.PI / 2; dessiner(); },
     apercu(m, refus) {
