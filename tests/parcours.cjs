@@ -13,7 +13,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
     p.on('console', m => m.type() === 'error' && erreurs.push(`${nom}: ${m.text()}`));
     return p;
   };
-  const iphone = { ...devices['iPhone 13'], defaultBrowserType: undefined };
+  const iphone = { ...devices['iPhone 13'], defaultBrowserType: undefined, ...(process.env.GRAND && { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }) }; // GRAND=1 : app installée, plein écran
   const photo = async (p, n) => { if (DOSSIER) { await p.waitForTimeout(700); await p.screenshot({ path: `${DOSSIER}/${n}.png` }); } };
   const phrase = (p, t) => p.locator('.phrase', { hasText: t }).waitFor({ timeout: 5000 });
   const nommer = async (p, nom) => { await p.fill('#nom', nom); await p.keyboard.press('Enter'); };
@@ -37,7 +37,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.click('[data-a=lancer]'); await phrase(a, 'À toi de jouer');
   for (const p of [a, b, tele]) await p.locator('.corridor canvas').waitFor({ timeout: 15000 });
   await photo(a, 'cor-1-debut');
-  const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.corridor-clavier button', { hasText: nom }).evaluate(x => x.click()); };
+  const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: nom }).evaluate(x => x.click()); };
   const toucher = async (p, dx, dy) => { const q = await p.locator('.corridor canvas').boundingBox(); await p.touchscreen.tap(q.x + q.width * dx, q.y + q.height * dy); };
   await toucher(a, .5, .72); await phrase(b, 'À toi de jouer');                      // avance d'une case
   await toucher(b, .5, .45); await b.locator('[data-o=poser]').waitFor();
@@ -47,7 +47,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.locator('.corridor').focus(); await a.keyboard.press('ArrowUp'); await a.locator('text=Un autre mur est déjà là').waitFor(); assert.ok(await a.locator('[data-o=poser]').isDisabled()); await photo(a, 'cor-3-refus');
   await a.click('[data-o=annuler]');
   await a.locator('.corridor').focus(); await a.keyboard.press('ArrowUp'); await a.keyboard.press('ArrowLeft'); await a.keyboard.press('ArrowUp'); await a.keyboard.press('Enter');
-  await clavier(b, 'Vers la gauche'); await clavier(a, 'Vers la gauche'); await clavier(b, 'Vers le haut'); await photo(tele, 'cor-4-tele'); await photo(a, 'cor-5-partie');
+  await clavier(b, 'Vers la gauche'); await clavier(a, 'Vers la gauche'); await clavier(b, 'Vers le haut'); await a.evaluate(() => document.activeElement.blur()); await photo(tele, 'cor-4-tele'); await photo(a, 'cor-5-partie');
   await a.click('[data-a=arreter]'); await a.click('#q-oui'); await a.click('[data-a=jeu][data-id=puissance4]');
   await a.locator('text=Jouer au Puissance 4').waitFor();
   await a.click('[data-a=lancer]'); await a.locator('.p4-face').waitFor(); await b.locator('.p4-face').waitFor();

@@ -1,4 +1,4 @@
-# Party Game — v1.3
+# Party Game — v1.4
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
@@ -19,6 +19,7 @@ Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflar
 | Jeu | Joueurs |
 | --- | --- |
 | Corridor (Quoridor), plateau en 3D | 2 |
+| Qawale, plateau en 3D | 2 |
 | Puissance 4 | 2 |
 | Morpion | 2 |
 
@@ -33,7 +34,7 @@ npm install
 npm run local
 ```
 
-`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé).
+`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé). `node tests/parcours-qawale.cjs` joue une partie de Qawale jusqu'à la victoire.
 
 ## Organisation
 
@@ -42,7 +43,7 @@ src/worker.js        Cloudflare : crée les salons, relaie les connexions, sauve
 src/salon.js         un salon : personnes, file, partie, victoires
 src/jeux/            règles des jeux (le serveur vérifie chaque coup)
 public/js/app.js     écrans du téléphone et de la télé
-public/js/regles/    règles partagées entre le serveur et le téléphone (Corridor)
+public/js/regles/    règles partagées entre le serveur et le téléphone (Corridor, Qawale)
 public/js/jeux/      plateaux des jeux
 public/js/lib/       three.js, réduit à ce qui sert (voir outils/three-entree.js)
 public/style.css     toutes les couleurs sont des variables en haut du fichier

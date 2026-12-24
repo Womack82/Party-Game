@@ -14,8 +14,8 @@ export default {
   detail: ({ reste }, i) => `${reste[i]} mur${reste[i] > 1 ? 's' : ''}`,
 
   creer(el, jouer, { ma, tele }) {
-    el.innerHTML = `<div class="corridor"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="corridor-charge">On sort le plateau…</p></div>${jouer ? '<div class="corridor-outils"></div><div class="corridor-clavier"></div>' : ''}`;
-    const boite = el.querySelector('.corridor'), outils = el.querySelector('.corridor-outils'), clavier = el.querySelector('.corridor-clavier');
+    el.innerHTML = `<div class="corridor plateau-3d"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="charge-3d">On sort le plateau…</p></div>${jouer ? '<div class="outils-3d"></div><div class="clavier-3d"></div>' : ''}`;
+    const boite = el.querySelector('.corridor'), outils = el.querySelector('.outils-3d'), clavier = el.querySelector('.clavier-3d');
     let scene = null, ferme = false, attente = null, partie = null, actif = false, mur = null, pret = false, sauts = [];
 
     import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0 })).then(s => {
@@ -25,7 +25,7 @@ export default {
       if (attente) maj(...attente);
     }).catch(e => {
       console.warn(e);
-      boite.innerHTML = '<p class="corridor-charge">Le plateau 3D ne s’affiche pas ici. Recharge la page, ou essaie un autre navigateur.</p>';
+      boite.innerHTML = '<p class="charge-3d">Le plateau 3D ne s’affiche pas ici. Recharge la page, ou essaie un autre navigateur.</p>';
     });
 
     // ---------------------------------------------------------------- choisir un mur ou une case

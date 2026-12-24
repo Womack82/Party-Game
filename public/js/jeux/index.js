@@ -7,8 +7,9 @@
 //   tele: true (facultatif) : ce jeu se joue avec une télé. L'accueil explique alors comment l'ouvrir,
 //   creer(el, jouer, { ma, tele }) → { maj(partie, actif), fermer() (facultatif) } }. jouer = null si on ne fait que regarder.
 import corridor from './corridor.js';
+import qawale from './qawale.js';
 import puissance4 from './puissance4.js';
 import morpion from './morpion.js';
 
-export const JEUX = [corridor, puissance4, morpion];
+export const JEUX = [corridor, qawale, puissance4, morpion];
 export const jeu = id => JEUX.find(j => j.id === id);

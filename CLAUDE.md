@@ -19,7 +19,7 @@
 ## Règles techniques
 
 - Règles nécessaires aussi sur le téléphone (cases possibles, coups interdits) : un seul fichier dans `public/js/regles/`, importé par le serveur. Le serveur revérifie toujours.
-- Corridor : la scène 3D ne se redessine que si quelque chose bouge. Après un changement d'aspect, refaire l'image de la boîte : `node outils/boite-corridor.cjs`.
+- Plateaux 3D (Corridor, Qawale) : base commune dans `public/js/jeux/scene-3d.js`, qui ne redessine que si quelque chose bouge. Après un changement d'aspect, refaire les affiches : `node outils/affiches-3d.cjs`.
 - Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
 - L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.
 - Version : v1.0, puis v1.1, v1.2… à chaque changement, dans `public/version.json`, `VERSION` de `public/js/app.js` et `package.json` (1.1.0). L'app se recharge seule quand ce numéro change : ne pas retirer ce mécanisme.
@@ -30,6 +30,7 @@
 - L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, en grand. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
 - Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
+- Qawale doit ressembler au vrai jeu (photo fournie par Alex) : plateau noir laqué aux emplacements cernés d'un filet clair, galets bordeaux et bois clair, galets neutres moutarde. Fond vert-gris de sentier, titres en Titan One. Règles : la pierre du dessous tombe en premier, pas de diagonale, pas de demi-tour immédiat, 2 pierres neutres par coin.
 - Puissance 4 et Morpion : jeu de société classique en bois (noyer, érable, rouge laqué).
 - Jeux en bois : titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
 - Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.
