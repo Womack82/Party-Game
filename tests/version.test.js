@@ -13,3 +13,11 @@ test('chaque jeu a ses règles et son affichage', async () => {
   const affiches = [...lire('public/js/jeux/index.js').matchAll(/from '\.\/(.+?)\.js'/g)].map(m => m[1]);
   assert.deepEqual(affiches.sort(), Object.keys(JEUX).sort());
 });
+
+test('chaque jeu a ses règles et son affiche', async () => {
+  const { AIDE } = await import('../public/js/jeux/aide.js'); const { JEUX } = await import('../src/jeux/index.js');
+  for (const id of Object.keys(JEUX)) {
+    assert.ok(AIDE[id]?.length >= 3, `règles de ${id}`);
+    assert.ok(fs.existsSync(new URL(`../public/img/${id}.webp`, import.meta.url)), `affiche de ${id}`);
+  }
+});

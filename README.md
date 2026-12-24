@@ -1,4 +1,4 @@
-# Party Game — v1.5
+# Party Game — v1.6
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
@@ -54,6 +54,7 @@ outils/              fabrique les textures de bois et les icônes PNG
 2. `public/js/jeux/mon-jeu.js` : le nom, le texte de la boîte et le plateau.
 3. L'ajouter dans les deux fichiers `index.js`.
 4. Donner son ambiance au jeu dans `style.css` : `[data-jeu=mon-jeu]` pour les couleurs de l'affiche et du tapis.
+5. Écrire ses règles dans `public/js/jeux/aide.js` : elles s'affichent avec le bouton « Règles ».
 5. Tester ses règles dans `tests/salon.test.js`.
 
 Le modèle actuel convient aux jeux à deux, chacun son tour. Les jeux de groupe (quiz, dessin…) demanderont d'ajouter des parties à nombre de joueurs variable et des chronos dans `src/salon.js`.

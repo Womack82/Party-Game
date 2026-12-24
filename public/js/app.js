@@ -1,9 +1,10 @@
 // Party Game : l'application (téléphone et télé). Les règles sont vérifiées par le serveur, ici on affiche et on envoie.
 import { JEUX, jeu } from './jeux/index.js';
+import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.5'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.6'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -206,7 +207,10 @@ const plaque = i => {
 
 // ------------------------------------------------------------------ écrans
 // Une bande du mur d'affiches : les couleurs, l'écriture et le plateau du jeu
-const affiche = (j, attrs, infos) => `<button class="affiche" data-jeu="${j.id}" ${attrs}><span class="affiche-texte"><span class="affiche-nom">${j.nom}</span>${infos ? `<span class="affiche-infos">${infos}</span>` : ''}</span>${imageBoite(j)}</button>`;
+const affiche = (j, attrs) => `<button class="affiche" data-jeu="${j.id}" ${attrs}><span class="affiche-texte"><span class="affiche-nom">${j.nom}</span></span>${imageBoite(j)}</button>`;
+// À l'accueil, l'affiche entière ouvre le jeu, et le bouton « Règles » est posé dessus
+const grandeAffiche = (j, infos) => `<div class="affiche" data-jeu="${j.id}"><div class="affiche-texte"><button class="affiche-ouvrir" data-a="ouvrir" data-id="${j.id}"><span class="affiche-nom">${j.nom}</span><span class="affiche-infos">${infos}</span></button>
+  <button class="btn-regles" data-a="regles" data-id="${j.id}" aria-label="Règles de ${j.nom}">Règles</button></div>${imageBoite(j)}</div>`;
 const FILTRES = { tous: 'Tous', duo: 'À deux', groupe: 'En groupe' };
 const genre = j => (j.groupe ? 'groupe' : 'duo');
 function accueil() {
@@ -217,7 +221,7 @@ function accueil() {
     <header><h1>Party Game</h1>
     ${filtrer ? `<nav aria-label="Filtrer les jeux">${Object.entries(FILTRES).map(([k, t]) => `<button data-a="filtre" data-id="${k}" aria-pressed="${k === f}">${t}</button>`).join('')}</nav>` : '<p>Choisis un jeu, puis invite quelqu’un.</p>'}
     ${S.erreur ? htmlErreur() : ''}<div id="dernier">${htmlDernier()}</div></header>
-    <div class="affiches">${jeux.map(j => affiche(j, `data-a="ouvrir" data-id="${j.id}"`, `${j.id === joue ? 'Ta dernière partie' : j.resume}`)).join('')}</div>
+    <div class="affiches">${jeux.map(j => grandeAffiche(j, j.id === joue ? 'Ta dernière partie' : j.resume)).join('')}</div>
     <div class="bas"><form class="rejoindre" data-f="code"><label for="code">Un code ?</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></form>
     ${JEUX.some(j => j.tele) ? `<section class="sur-tele">${icone('tele')}<p>Pour jouer sur la télé, ouvre <a href="/tele">${h(location.host)}/tele</a> dans son navigateur, ou envoie-lui l’écran d’un ordinateur.</p></section>` : ''}
     <footer>${S.nom ? `<button class="lien" data-a="nom">Tu joues sous le nom ${h(S.nom)}. Changer</button>` : ''}<span>${VERSION}</span></footer></div>
@@ -232,7 +236,7 @@ function ecranNom() {
     <button type="button" class="lien" data-a="annuler">Retour à l’accueil</button></form></main>`;
 }
 const entete = () => `<header class="barre"><button class="rond" data-a="sortir" aria-label="Quitter le salon">${icone('retour')}</button>
-  <h1>Salon ${S.code}</h1>${htmlSon()}</header>`;
+  <h1>Salon ${S.code}</h1><div>${S.vue ? `<button class="btn-regles" data-a="regles" data-id="${S.vue.jeu}" aria-label="Règles de ${jeu(S.vue.jeu).nom}">Règles</button>` : ''}${htmlSon()}</div></header>`;
 
 function htmlPersonnes(avecRetrait) {
   const v = S.vue;
@@ -324,6 +328,12 @@ const gestes = {
     if (S.nom) return creerSalon(false, b.dataset.id);
     S.suite = b.dataset.id; S.ecran = 'nom'; S.erreur = ''; rendre();
   },
+  regles(b) {
+    const d = $('#regles'), id = b.dataset.id; d.dataset.jeu = id;
+    $('#r-titre').textContent = `Règles de ${jeu(id).nom}`;
+    $('#r-corps').innerHTML = AIDE[id].map(x => `<section class="${x.dessin ? 'avec-dessin' : ''}"><h3>${x.titre}</h3><p>${x.texte}</p>${x.dessin || ''}</section>`).join('');
+    d.showModal(); d.firstElementChild.scrollTop = 0;
+  },
   filtre(b) { S.filtre = b.dataset.id; rendre(); },
   nom() { S.ecran = 'nom'; S.suite = null; S.erreur = ''; rendre(); },
   annuler() { aller('/'); },
@@ -350,6 +360,7 @@ const gestes = {
   },
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) gestes[b.dataset.a](b); });
+$('#regles').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // toucher à côté ferme
 app.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = f.querySelector('input').value.trim();

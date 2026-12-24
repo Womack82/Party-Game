@@ -4,7 +4,7 @@
 @font-face { font-family: Gabarito; src: url(/fonts/gabarito-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 
 /* Toutes les couleurs sont ici : d'abord le bois (jeux de société), puis chaque jeu, puis l'accueil neutre. */
-:root, .affiche {
+:root, .affiche, .regles {
   --feutre: #17392f; --feutre-haut: #20493c; --feutre-bas: #0f2821;
   --texte: #f0f5ec; --texte-doux: #b4cabd;
   --encre: #2b160c; --encre-douce: #5b3a22;
@@ -88,15 +88,18 @@ section > h2 { margin-bottom: .75rem; }
 .affiche .boite-image { flex: none; margin: 0 -1rem 0 0; width: 10rem; transition: transform .5s var(--sortie); }
 @media (max-width: 370px) { .affiche-nom { font-size: 1.75rem; } .affiche .boite-image { width: 8rem; } .affiches .affiche:not(:first-child) { min-height: 9rem; } }
 /* La grande affiche : le plateau déborde du cadre. S'il n'y a que deux jeux, les deux sont grandes. */
-.affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) { align-items: flex-start; padding-top: 1.4rem; } .affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .affiche-texte { max-width: 60%; }
+.affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) { align-items: flex-start; padding-top: 1.4rem; } .affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .affiche-texte { max-width: 54%; }
 .affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .boite-image { position: absolute; right: calc(var(--bord) - 3.4rem); bottom: -1.6rem; width: min(17rem, 66vw); margin: 0; }
 /* Assez de hauteur : plateau plus grand */
 @media (min-height: 760px) { .affiches .affiche:nth-child(2):last-child .boite-image, .affiches .affiche:first-child:nth-last-child(2) .boite-image { width: min(23rem, 80vw); bottom: -2.2rem; } }
 @media (hover: hover) { .affiche:hover .boite-image { transform: scale(1.06); } }
-.affiche:focus-visible { outline: 4px solid var(--affiche-encre); outline-offset: -8px; }
+.affiche-ouvrir { display: block; padding: 0; border: 0; background: none; text-align: left; } .affiche-ouvrir::after { content: ""; position: absolute; inset: 0; } .affiches .affiche-texte { position: static; } .affiches .affiche-ouvrir > span { position: relative; z-index: 1; }
+.affiche-ouvrir:focus-visible { outline: none; } .affiche-ouvrir:focus-visible::after, .choix .affiche:focus-visible { outline: 4px solid var(--affiche-encre); outline-offset: -8px; }
+.btn-regles { min-height: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: 2rem; background: none; font-weight: 700; } .affiche .btn-regles { position: relative; z-index: 2; margin-top: .8rem; font-family: Archivo, Arial, sans-serif; background: var(--affiche); }
+.btn-regles:active { transform: translateY(1px); }
 .bas { padding: 1rem var(--bord) calc(env(safe-area-inset-bottom) + .5rem); border-top: 2px solid var(--texte); }
 .rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; white-space: nowrap; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: min(6.4rem, 26vw); padding-inline: .7rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
-body[data-jeu=""] .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] .clair { background: var(--texte); box-shadow: none; } body[data-jeu=""] .contour { border-color: var(--texte); }
+body[data-jeu=""] #app .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] #app .clair { background: var(--texte); box-shadow: none; } body[data-jeu=""] #app .contour { border-color: var(--texte); }
 /* Dans le salon : les mêmes affiches, en petit, pour changer de jeu */
 .choix { display: grid; gap: .5rem; } .choix .affiche { min-height: 4.5rem; flex: none; padding: 0 1rem 0 3.4rem; border-radius: .6rem; } .choix .affiche-nom { font-size: 1.45rem; }
 .choix .affiche .boite-image { width: 6.4rem; margin: 0 -.6rem -1.6rem 0; align-self: flex-start; }
@@ -121,7 +124,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 
 .nom form { display: grid; gap: 1rem; margin: 12vh 0 auto; } .nom h1 { font-size: 2.4rem; } .nom input { font-size: 1.4rem; font-weight: 600; } .nom p:not(.erreur) { color: var(--texte-doux); }
 
-.barre { display: flex; align-items: center; justify-content: space-between; margin: -.25rem -.5rem -.5rem; } .barre h1 { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.barre { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: -.25rem -.5rem -.5rem; } .barre div { display: flex; justify-content: flex-end; align-items: center; } .barre .btn-regles { padding: 0 .4rem; border: 0; text-decoration: underline; text-underline-offset: .25em; font-weight: 600; } .barre h1 { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .invitation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .invitation p { margin-bottom: .9rem; } .invitation .btn { padding-inline: 1rem; font-size: 1.0625rem; }
 .qr { flex: none; width: 8.5rem; padding: .6rem; border-radius: .5rem; background: var(--blanc); } .qr svg { display: block; width: 100%; height: auto; } .qr path { fill: var(--qr); }
 .personnes li { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; border-bottom: 1px solid var(--feutre-haut); font-size: 1.125rem; font-weight: 600; }
@@ -130,11 +133,23 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .salon { gap: 1.4rem; padding-bottom: 0; }
 .salon .action { position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: .9rem 1rem calc(env(safe-area-inset-bottom) + 1rem); background: var(--feutre-bas); }
 
+/* ---------------------------------------------------------------- règles */
+#regles { width: min(30rem, calc(100% - 1.5rem)); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem); padding: 0; overflow: hidden; background: var(--feutre-haut); color: var(--texte); font-family: var(--corps); } #regles[open] { display: flex; flex-direction: column; }
+#regles::backdrop { background: rgba(10, 10, 10, .6); }
+.regles-texte { overflow-y: auto; overscroll-behavior: contain; padding: 1.4rem 1.25rem .5rem; } .regles-texte:focus-visible { outline-offset: -4px; } .regles-texte h2 { font-size: 1.8rem; margin-bottom: 1.1rem; }
+#regles h3 { font: 700 1.1875rem/1.2 var(--corps); } #regles p { margin: .3rem 0 0; line-height: 1.45; } #regles section { display: block; padding-bottom: 1.3rem; } #regles h3 { margin: 0; } #regles svg { display: block; width: auto; height: 7.25rem; max-width: 100%; margin-top: .8rem; }
+#regles form { padding: .9rem 1.25rem 1.1rem; box-shadow: 0 -1px 0 var(--voile); }
+/* Dessins des règles */
+.d-plateau { fill: #4a1712; } .d-case { fill: #7d2f22; } .d-pion0 { fill: #e0281f; stroke: #fbe6bd; stroke-width: 1; } .d-pion1 { fill: #f3d9a6; } .d-point { fill: #ffd257; } .d-mur { fill: #f3d9a6; }
+.d-fleche { fill: none; stroke: #ffd257; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-jeu=qawale] .d-plateau { fill: #1d1a19; } [data-jeu=qawale] .d-fleche { stroke: #1d1a19; stroke-width: 2; } .d-creux { fill: #453f3b; stroke: #b58a5c; stroke-width: .8; } .d-galet0 { fill: #9b2a2a; } .d-galet1 { fill: #f3dcb8; } .d-galet2 { fill: #d09a2c; }
+#regles :is(.d-galet0, .d-galet1, .d-galet2) { stroke: #1d1a19; stroke-width: .7; }
+
 /* ---------------------------------------------------------------- partie */
 .partie { gap: 1.1rem; }
 .plaques { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .plaque { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .55rem .7rem; border-radius: .7rem; background: var(--feutre-bas); color: var(--texte-doux); font-weight: 600; transition: background .3s, color .3s; }
-@media (max-width: 370px) { .plaque { gap: .4rem; padding: .5rem; } .plaque .jeton { transform: scale(.8); margin: 0 -.2rem; } .plaque-nom small { letter-spacing: -.02em; } }
+@media (max-width: 370px) { .barre h1 { font-size: 1.15rem; } .plaque { gap: .4rem; padding: .5rem; } .plaque .jeton { transform: scale(.8); margin: 0 -.2rem; } .plaque-nom small { letter-spacing: -.02em; } }
 .plaque.active { color: var(--texte); background: var(--feutre-haut); box-shadow: inset 0 0 0 2px var(--erable); }
 .plaque.absente .jeton { opacity: .4; }
 .plaque-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .plaque b { font: 400 1.4rem/1 var(--titre); }

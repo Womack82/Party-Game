@@ -27,6 +27,11 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   for (const p of [a, c, tele]) await p.locator('.plateau-3d canvas').waitFor({ timeout: 15000 });
   await photo(tele, 'tele-5-qawale');
 
+  // Les règles pendant la partie, sans la quitter
+  await a.click('.barre [data-a=regles]'); await a.locator('#regles h2', { hasText: 'Règles de Qawale' }).waitFor(); await photo(a, 'reg-qawale');
+  assert.ok(await a.evaluate(() => { const d = document.querySelector('.regles-texte'); return d.scrollWidth <= d.clientWidth; }), 'règles trop larges');
+  await a.click('text=Compris'); await a.locator('#regles').waitFor({ state: 'hidden' }); await a.locator('.plateau-3d canvas').waitFor();
+
   // Retour arrière, reprise, puis départ
   await a.goto(BASE); await a.click(`text=Revenir dans le salon ${code}`); await a.locator('.plateau-3d canvas').waitFor({ timeout: 15000 });
   await a.click('[data-a=sortir]'); await a.click('#q-oui'); await a.locator('.mur').waitFor();
@@ -36,6 +41,10 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   // Salon inexistant
   await a.goto(BASE + '/1000'); await a.locator('.erreur', { hasText: 'fermé' }).waitFor();
   // Ouvrir un salon depuis une boîte
+  // À l'accueil, « Règles » n'ouvre pas le jeu
+  await a.goto(BASE); await a.click('.affiche[data-jeu=corridor] [data-a=regles]');
+  await a.locator('#regles h2', { hasText: 'Règles de Corridor' }).waitFor(); await photo(a, 'reg-corridor');
+  await a.keyboard.press('Escape'); await a.locator('#regles').waitFor({ state: 'hidden' }); assert.equal(await a.locator('.mur').count(), 1);
   await a.click('.affiche[data-jeu=qawale]'); await a.locator('[data-id=qawale][aria-pressed=true]').waitFor();
   // iPhone SE : la partie tient sans défiler
   await b.setViewportSize({ width: 320, height: 568 });

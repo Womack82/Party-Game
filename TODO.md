@@ -7,6 +7,7 @@
 
 # Fait
 
+- [x] v1.6 — Bouton « Règles » pour chaque jeu, avec dessins
 - [x] v1.5 — Puissance 4 et Morpion retirés
 - [x] v1.4 — Qawale, avec un plateau en 3D
 - [x] v1.3 — Page centrale : le mur d'affiches
