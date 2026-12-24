@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7b4a2e"/><stop offset="1" stop-color="#452617"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8402f"/><stop offset="1" stop-color="#a01a15"/></linearGradient>
+    <linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbe0ae"/><stop offset="1" stop-color="#d9a865"/></linearGradient>
+  </defs>
+  <path fill="#1f5241" d="M0 0h512v512H0z"/>
+  <rect x="80" y="92" width="352" height="352" rx="52" fill="#0f2821"/>
+  <rect x="80" y="76" width="352" height="352" rx="52" fill="url(#n)"/>
+  <g fill="#1d0f08"><circle cx="174" cy="170" r="66"/><circle cx="338" cy="170" r="66"/><circle cx="174" cy="334" r="66"/><circle cx="338" cy="334" r="66"/></g>
+  <g fill="url(#r)"><circle cx="338" cy="173" r="62"/><circle cx="174" cy="337" r="62"/></g>
+  <circle cx="338" cy="337" r="62" fill="url(#e)"/>
+  <g fill="none" stroke="#74110d" stroke-width="7"><circle cx="338" cy="173" r="32"/><circle cx="174" cy="337" r="32"/></g>
+  <circle cx="338" cy="337" r="13" fill="#a3763f"/>
+</svg>

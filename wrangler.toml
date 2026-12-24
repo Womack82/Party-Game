@@ -1,0 +1,19 @@
+name = "party-game"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# L'application (dossier public/) est servie telle quelle ; /api/* passe par le Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Un salon = un Durable Object (stockage SQLite : disponible sur l'offre gratuite)
+[[durable_objects.bindings]]
+name = "SALONS"
+class_name = "SalonObjet"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SalonObjet"]

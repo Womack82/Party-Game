@@ -1,0 +1,29 @@
+# Mise en ligne automatique sur Cloudflare à chaque envoi sur main
+# (tests d'abord : si un test échoue, rien n'est mis en ligne).
+# Secret requis dans GitHub (Settings → Secrets and variables → Actions) : CLOUDFLARE_API_TOKEN.
+name: Déployer sur Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      JETON: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - if: env.JETON == ''
+        run: echo "::warning::Pas encore mis en ligne. Il manque le secret CLOUDFLARE_API_TOKEN dans Settings → Secrets and variables → Actions."
+      - if: env.JETON != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ca1b20419b11ef4ce7a90ffb8148bca2
+          wranglerVersion: "4.162.0"
+          command: deploy

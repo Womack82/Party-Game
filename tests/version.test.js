@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const lire = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('le numéro de version est le même partout', () => {
+  const v = JSON.parse(lire('public/version.json')).version;
+  assert.equal(lire('public/js/app.js').match(/VERSION = '(.+?)'/)[1], v);
+  assert.equal('v' + JSON.parse(lire('package.json')).version, v + '.0');
+});
+test('chaque jeu a ses règles et son affichage', async () => {
+  const { JEUX } = await import('../src/jeux/index.js');
+  const affiches = [...lire('public/js/jeux/index.js').matchAll(/from '\.\/(.+?)\.js'/g)].map(m => m[1]);
+  assert.deepEqual(affiches.sort(), Object.keys(JEUX).sort());
+});

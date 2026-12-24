@@ -1,0 +1,32 @@
+# Règles du projet « Party Game »
+
+## Le projet
+
+- App qui regroupe de nombreux jeux à deux ou à plusieurs. Chacun joue sur son téléphone, certains jeux utilisent la télé, et on peut jouer à distance.
+- Surtout sur **iPhone**. Interface en **français**, tutoiement. PWA sans framework ni compilation.
+- Cloudflare Workers + Durable Objects (comme `blind-test`), pas GitHub Pages : les parties en direct demandent un serveur.
+- Blind Test et Loups-garous restent des apps séparées (choix d'Alex, 24/12/2026).
+- Organisation du code et ajout d'un jeu : voir `README.md`. À faire : `TODO.md`.
+
+## Façon de travailler
+
+- Alex débute en programmation : expliquer brièvement, avec des mots simples.
+- Signaler les points qui posent problème avant de coder.
+- Un commit par étape, directement sur `main`, puis `git push`.
+- Aucune clé secrète ni donnée personnelle dans Git.
+
+## Règles techniques
+
+- Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
+- L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.
+- Version : v1.0, puis v1.1, v1.2… à chaque changement, dans `public/version.json`, `VERSION` de `public/js/app.js` et `package.json` (1.1.0). L'app se recharge seule quand ce numéro change : ne pas retirer ce mécanisme.
+- Avant de pousser : `npm test`, puis `npm run local` et `node tests/parcours.cjs`.
+
+## Design
+
+- L'accueil est une étagère de boîtes de jeux sur un tapis de feutre. **Chaque jeu a sa propre ambiance** (tapis, matières), déclarée par `data-jeu`.
+- Puissance 4 et Morpion : jeu de société classique en bois (noyer, érable, rouge laqué).
+- Titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
+- Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.
+- Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis, textes de remplissage.
+- Zones à toucher d'au moins 44 px, texte d'au moins 16 px, contraste 4.5:1, `prefers-reduced-motion` respecté.

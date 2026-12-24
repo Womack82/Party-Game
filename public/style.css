@@ -1,0 +1,175 @@
+@font-face { font-family: Caprasimo; src: url(/fonts/caprasimo-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Gabarito; src: url(/fonts/gabarito-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+
+/* Toutes les couleurs sont ici. Chaque jeu peut changer le tapis (--feutre…) : voir body[data-jeu]. */
+:root {
+  --feutre: #17392f; --feutre-haut: #20493c; --feutre-bas: #0f2821;
+  --texte: #f0f5ec; --texte-doux: #b4cabd;
+  --encre: #2b160c; --encre-douce: #5b3a22;
+  --noyer: #4a2a1a; --noyer-nuit: #1d0f08; --noyer-clair: #8a5a3a;
+  --erable: #ecca92; --erable-clair: #fbe6bd; --erable-ombre: #a3763f;
+  --rouge: #b3241c; --rouge-clair: #ee7360; --rouge-ombre: #6e0f0c;
+  --blanc: #fff; --qr: #17120e;
+  --ombre: rgba(6, 14, 10, .45); --ombre-forte: rgba(6, 8, 6, .7); --reflet: rgba(255, 240, 210, .28); --voile: rgba(6, 18, 14, .72);
+  --titre: Caprasimo, Georgia, serif; --corps: Gabarito, system-ui, sans-serif;
+  --sortie: cubic-bezier(.16, 1, .3, 1);
+}
+body[data-jeu=morpion] { --feutre: #1c3150; --feutre-haut: #274269; --feutre-bas: #121f35; --texte-doux: #b7c6dc; }
+
+* { box-sizing: border-box; }
+html { background: var(--feutre-bas); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--texte); font: 400 1.0625rem/1.45 var(--corps); accent-color: var(--erable);
+  background: radial-gradient(120% 70% at 50% 0, var(--feutre-haut), var(--feutre) 55%, var(--feutre-bas)) var(--feutre); -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--erable); color: var(--encre); }
+h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+h1, h2, .boite-nom, .tele-code { font-family: var(--titre); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: 1.35rem; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; } button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--erable-clair); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ico { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------------------------------------------------------- boutons et champs */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .6rem 1.25rem; border: 0; border-radius: .75rem;
+  font-weight: 700; font-size: 1.125rem; line-height: 1.2; background: none; transition: transform .16s var(--sortie), box-shadow .16s var(--sortie), filter .16s;
+}
+.large { width: 100%; }
+.clair {
+  color: var(--encre); background: url(/img/erable.webp) center/500px var(--erable);
+  box-shadow: inset 0 2px 0 var(--erable-clair), inset 0 -4px 0 var(--erable-ombre), 0 5px 10px -2px var(--ombre);
+}
+.clair:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 var(--erable-clair), inset 0 -1px 0 var(--erable-ombre), 0 1px 3px var(--ombre); }
+.contour { border: 2px solid var(--texte-doux); }
+.btn:disabled { background: var(--voile); color: var(--texte-doux); box-shadow: none; }
+.danger { color: var(--blanc); background: var(--rouge); }
+@media (hover: hover) { .btn:hover:not(:disabled) { filter: brightness(1.07); } .rond:hover { background: var(--voile); } }
+.lien { min-height: 2.75rem; padding: .25rem .5rem; border: 0; background: none; color: var(--texte-doux); text-decoration: underline; text-underline-offset: .25em; }
+.rond { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; }
+input {
+  width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 2px solid var(--texte-doux); border-radius: .75rem; background: var(--feutre-bas); caret-color: var(--erable);
+}
+input::placeholder { color: var(--texte-doux); opacity: .75; }
+input:focus { outline: 3px solid var(--erable); outline-offset: 0; border-color: transparent; }
+.erreur { padding: .75rem 1rem; border-radius: .75rem; background: var(--rouge); color: var(--blanc); }
+.reseau { position: fixed; z-index: 9; left: 50%; top: calc(env(safe-area-inset-top) + .5rem); transform: translateX(-50%); padding: .5rem 1rem; border-radius: 2rem; background: var(--erable); color: var(--encre); font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px var(--ombre); }
+dialog { width: min(24rem, calc(100% - 2rem)); padding: 1.5rem; border: 0; border-radius: 1rem; color: var(--texte); background: linear-gradient(var(--voile), var(--voile)), url(/img/noyer.webp) center/900px var(--noyer); box-shadow: 0 20px 50px var(--ombre-forte); }
+dialog::backdrop { background: var(--voile); }
+dialog p { margin: .5rem 0 1.25rem; } dialog form { display: grid; gap: .75rem; }
+
+/* ---------------------------------------------------------------- pages téléphone */
+.page { display: flex; flex-direction: column; gap: 1.75rem; width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 1.25rem); }
+section > h2 { margin-bottom: .75rem; }
+.enseigne { padding-top: 1rem; } .enseigne h1 { font-size: clamp(3rem, 15.5vw, 4.4rem); line-height: .95; color: var(--erable); letter-spacing: -.02em; text-shadow: 0 3px 0 var(--encre-douce), 0 8px 14px var(--ombre); }
+.enseigne p { margin-top: .75rem; font-size: 1.125rem; }
+#dernier:empty { display: none; }
+
+/* L'étagère : des boîtes de jeux debout sur une planche de noyer */
+.etagere { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 .75rem; padding: 0 .75rem 1.1rem; }
+.etagere::after { content: ""; position: absolute; inset: auto -.25rem 0; height: 1.1rem; border-radius: 3px; background: url(/img/noyer.webp) 0 30%/900px var(--noyer); box-shadow: inset 0 2px 0 var(--noyer-clair), 0 10px 14px -4px var(--ombre-forte); }
+.boite {
+  --boite: #225a49; position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: .75rem; border: 0; border-radius: 6px 6px 2px 2px; text-align: left; color: var(--texte);
+  background: linear-gradient(100deg, var(--reflet), transparent 9% 92%, var(--ombre)), var(--boite); box-shadow: inset 0 0 0 1px var(--reflet), 0 -2px 10px var(--ombre); transition: transform .3s var(--sortie);
+}
+.boite[data-jeu=puissance4] { --boite: #2b6b57; flex-grow: 1.55; }
+.boite[data-jeu=morpion] { --boite: #2f5590; }
+.boite-image { display: block; margin-bottom: .75rem; pointer-events: none; }
+.boite-nom { font-size: 1.4rem; } .boite-resume { margin-top: .3rem; font-size: 1rem; line-height: 1.25; }
+.boite:active { transform: translateY(-4px); }
+@media (hover: hover) { button.boite:hover { transform: translateY(-6px); } }
+.boite[aria-pressed=false] { filter: saturate(.55) brightness(.62); }
+.boite[aria-pressed=true] { transform: translateY(-6px); box-shadow: inset 0 0 0 3px var(--erable), 0 10px 14px var(--ombre); }
+
+.code-form label { display: block; margin-bottom: .6rem; font-weight: 600; }
+.code-form div { display: flex; gap: .6rem; } .code-form input { flex: 1; min-width: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.sur-tele { display: flex; gap: .8rem; color: var(--texte-doux); } .sur-tele a { color: var(--texte); text-underline-offset: .2em; overflow-wrap: anywhere; }
+footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; color: var(--texte-doux); font-size: 1rem; } footer .lien { padding-left: 0; text-align: left; }
+
+.nom form { display: grid; gap: 1rem; margin: 12vh 0 auto; } .nom h1 { font-size: 2.4rem; } .nom input { font-size: 1.4rem; font-weight: 600; } .nom p:not(.erreur) { color: var(--texte-doux); }
+
+.barre { display: flex; align-items: center; justify-content: space-between; margin: -.25rem -.5rem -.5rem; } .barre h1 { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.invitation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .invitation p { margin-bottom: .9rem; } .invitation .btn { padding-inline: 1rem; font-size: 1.0625rem; }
+.qr { flex: none; width: 8.5rem; padding: .6rem; border-radius: .5rem; background: var(--blanc); } .qr svg { display: block; width: 100%; height: auto; } .qr path { fill: var(--qr); }
+.personnes li { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; border-bottom: 1px solid var(--feutre-haut); font-size: 1.125rem; font-weight: 600; }
+.personnes b { font-weight: 500; font-size: 1rem; color: var(--erable); } .personnes .absente span, .personnes em { color: var(--texte-doux); font-style: normal; font-weight: 400; }
+.action { display: grid; gap: .75rem; justify-items: center; margin-top: auto; text-align: center; } .action p { color: var(--texte-doux); }
+.salon { gap: 1.4rem; padding-bottom: 0; } .salon .boite { padding: .6rem; } .salon .boite-resume { display: none; } .salon .boite-image { margin-bottom: .5rem; } .salon .boite-nom { font-size: 1.2rem; }
+.salon .action { position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: .9rem 1rem calc(env(safe-area-inset-bottom) + 1rem); background: var(--feutre-bas); }
+
+/* ---------------------------------------------------------------- partie */
+.partie { gap: 1.1rem; }
+.plaques { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.plaque { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .55rem .7rem; border-radius: .7rem; background: var(--feutre-bas); color: var(--texte-doux); font-weight: 600; transition: background .3s, color .3s; }
+.plaque.active { color: var(--texte); background: var(--feutre-haut); box-shadow: inset 0 0 0 2px var(--erable); }
+.plaque.absente .jeton { opacity: .4; }
+.plaque-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .plaque b { font: 400 1.4rem/1 var(--titre); }
+.phrase { min-height: 1.1em; text-align: center; font: 400 1.75rem/1.1 var(--titre); overflow-wrap: anywhere; } .phrase.a-moi { color: var(--erable); }
+
+/* Pions : disques de bois tournés. Rouge laqué = anneau gravé, érable = point gravé (lisible sans les couleurs). */
+.pion, [data-jeu=puissance4] .jeton { position: relative; display: block; border-radius: 50%; }
+.j0 { background-image: url(/img/rouge.webp); background-color: var(--rouge); --clair: var(--rouge-clair); --fonce: var(--rouge-ombre); }
+.j1 { background-image: url(/img/erable.webp); background-color: var(--erable); --clair: var(--erable-clair); --fonce: var(--erable-ombre); }
+.jeton { flex: none; width: 1.6rem; height: 1.6rem; }
+[data-jeu=puissance4] .jeton, .pion::before { background-size: 220px; box-shadow: inset 0 2px 2px var(--clair), inset 0 -2px 3px var(--fonce); }
+.pion { background: none !important; }
+.pion::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; background-image: inherit; }
+.pion.j0::before { background: url(/img/rouge.webp) 30% 40%/220px var(--rouge); } .pion.j1::before { background: url(/img/erable.webp) 60% 30%/220px var(--erable); }
+.pion::after { content: ""; position: absolute; border-radius: 50%; }
+.pion.j0::after { inset: 25%; box-shadow: inset 0 1px 1px var(--fonce), 0 1px 0 var(--clair); border: 2px solid var(--rouge-ombre); }
+.pion.j1::after { inset: 38%; background: var(--erable-ombre); box-shadow: inset 0 2px 2px var(--encre-douce), 0 1px 0 var(--clair); }
+
+.p4 { position: relative; aspect-ratio: 7 / 6; margin: 0 auto; padding: 0; border-radius: 4% / 4.6%; isolation: isolate; filter: drop-shadow(0 10px 10px var(--ombre)); }
+.p4-pions { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--noyer-nuit); }
+.p4-pions .pion { position: absolute; width: calc(100% / 7); height: calc(100% / 6); transition: opacity .4s .5s; }
+.p4-pions.fini .pion:not(.gagne) { opacity: .38; }
+.p4-face, .p4-face::after { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.p4-face { -webkit-mask: radial-gradient(circle closest-side, transparent 80%, #000 81.5%) 0 0 / calc(100% / 7) calc(100% / 6); mask: radial-gradient(circle closest-side, transparent 80%, #000 81.5%) 0 0 / calc(100% / 7) calc(100% / 6); background: url(/img/noyer.webp) center/cover var(--noyer); box-shadow: inset 0 2px 1px var(--noyer-clair), inset 0 -4px 4px var(--noyer-nuit); }
+/* chanfrein des trous : lumière en bas, ombre en haut */
+.p4-face::after { content: ""; background: radial-gradient(circle closest-side at 50% 52.5%, transparent 85%, var(--noyer-clair) 87%, transparent 95%) 0 0 / calc(100% / 7) calc(100% / 6), radial-gradient(circle closest-side at 50% 48%, transparent 84%, var(--noyer-nuit) 87%, transparent 96%) 0 0 / calc(100% / 7) calc(100% / 6); }
+.p4-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.p4-cols button { position: relative; padding: 0; border: 0; border-radius: .5rem; background: none; }
+.p4-cols .pion { position: absolute; left: 0; bottom: 100%; width: 100%; aspect-ratio: 1; opacity: 0; transform: translateY(20%); transition: opacity .15s, transform .2s var(--sortie); }
+.p4-cols button:focus-visible { outline-offset: -3px; } .p4-cols button:focus-visible:not(:disabled) .pion { opacity: 1; transform: none; }
+@media (hover: hover) { .p4-cols button:hover:not(:disabled) .pion { opacity: 1; transform: none; } }
+.p4-cols button:active:not(:disabled) { background: var(--reflet); }
+.partie [data-jeu], .partie .p4 { width: 100%; }
+@media (hover: hover) { body[data-jeu=puissance4] .partie .plateau { padding-top: min(3.4rem, 14vw); margin-top: -1.1rem; } }
+
+/* Morpion : bloc de noyer creusé, croix rouges et ronds d'érable */
+.morpion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; aspect-ratio: 1; padding: 5%; border-radius: 7%; background: url(/img/noyer.webp) 40% 60%/cover var(--noyer); box-shadow: inset 0 2px 1px var(--noyer-clair), inset 0 -5px 5px var(--noyer-nuit), 0 10px 14px var(--ombre); }
+.creux { position: relative; display: block; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12%; background: var(--noyer-nuit); opacity: 1; box-shadow: inset 0 5px 7px var(--ombre-forte), 0 1px 0 var(--noyer-clair); transition: opacity .4s .4s; }
+@media (hover: hover) { button.creux:hover:not(:disabled) { background: var(--noyer); } }
+button.creux:active:not(:disabled) { background: var(--noyer-clair); }
+.morpion.fini .creux:not(.gagne) .signe { opacity: .35; }
+.signe { position: absolute; inset: 14%; } .signe, [data-jeu=morpion] .jeton { filter: drop-shadow(0 2px 1px var(--ombre-forte)); }
+.signe.j0, [data-jeu=morpion] .jeton.j0 { background-size: 300px; clip-path: polygon(16% 0, 50% 34%, 84% 0, 100% 16%, 66% 50%, 100% 84%, 84% 100%, 50% 66%, 16% 100%, 0 84%, 34% 50%, 0 16%); }
+.signe.j1, [data-jeu=morpion] .jeton.j1 { border-radius: 50%; background-size: 300px; -webkit-mask: radial-gradient(circle closest-side, transparent 53%, #000 55%); mask: radial-gradient(circle closest-side, transparent 53%, #000 55%); }
+body[data-jeu=morpion] .partie .plateau { padding: 0 .5rem; }
+
+/* Petit écran en hauteur : tout tient sans défiler */
+@media (max-height: 640px) { .partie { gap: .7rem; } .phrase { font-size: 1.4rem; } .partie .plateau { width: min(100%, 62vh); margin-inline: auto; } }
+
+/* ---------------------------------------------------------------- télé : tout est proportionnel à l'écran, lisible du divan */
+.tele { min-height: 100vh; padding: 5vh 5vw; font-size: 2.6vh; }
+.tele .plateau { width: 100%; }
+.tele-attente { display: grid; place-content: center; justify-items: center; gap: 3vh; } .tele h1 { font-size: 9vh; color: var(--erable); }
+.tele-table { display: grid; grid-template-columns: 1fr 1fr; gap: 7vw; align-items: center; }
+.tele-entrer { display: grid; gap: 2vh; justify-items: start; } .tele-entrer p { max-width: 24em; font-size: 3.2vh; line-height: 1.3; }
+.tele-code { font-size: 17vh; line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; } .tele-entrer .qr { width: 32vh; padding: 2vh; }
+.tele-salle { display: grid; gap: 3vh; justify-items: start; } .tele-salle .boite { width: 42vh; padding: 2vh; } .tele-salle .boite-nom { font-size: 4.4vh; } .tele-salle .boite-image { margin-bottom: 1.6vh; }
+.tele-salle .personnes { display: flex; flex-wrap: wrap; gap: 1vh 4vh; } .tele-salle .personnes li { gap: 1.2vh; min-height: 0; border: 0; font-size: 4vh; } .tele-salle .personnes b { font-size: 2.6vh; }
+.tele-salle > p { font-size: 3.2vh; } .tele summary { cursor: pointer; color: var(--texte-doux); } .tele details .code-form { margin-top: 1rem; }
+.tele-partie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5vw; align-items: center; }
+.tele-partie .plateau { width: min(96vh, 58vw); } body[data-jeu=morpion] .tele-partie .plateau { width: min(86vh, 52vw); }
+.tele-partie aside { display: flex; flex-direction: column; gap: 4vh; min-height: 82vh; } .tele-partie .plaques { grid-template-columns: 1fr; gap: 2vh; }
+.tele-partie .plaque { gap: 2vh; padding: 2vh 2.4vh; border-radius: 2vh; font-size: 4.2vh; } .tele-partie .jeton { width: 6vh; height: 6vh; } .tele-partie .plaque b { font-size: 6vh; }
+.tele-partie .phrase { font-size: 6vh; text-align: left; }
+.tele-rappel { display: flex; align-items: center; gap: 2.4vh; margin-top: auto; } .tele-rappel .qr { width: 17vh; padding: 1.2vh; } .tele-rappel p { font-size: 2.8vh; } .tele-rappel strong { font: 400 6vh/1 var(--titre); }
+/* Télé ouverte sur un écran étroit (téléphone, tablette debout) */
+@media (max-aspect-ratio: 1/1) { .tele { font-size: 1.0625rem; } .tele-table, .tele-partie { grid-template-columns: 1fr; } .tele-partie .plateau { width: 100% !important; } .tele-partie aside { min-height: 0; } .tele h1, .tele-code { font-size: 4rem; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }

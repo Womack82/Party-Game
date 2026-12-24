@@ -1,0 +1,164 @@
+// Un salon : les personnes présentes, le jeu choisi, la partie en cours et les victoires.
+// On y reste d'un jeu à l'autre, sans retaper de code. Aucune dépendance à Cloudflare : testable avec Node.
+//
+// Une connexion (« lien ») est un objet { envoyer(obj), fermer(), id, tele } fourni par le worker.
+import { JEUX } from './jeux/index.js';
+
+const MAX_PERSONNES = 12;
+const MAX_LIENS = 40;
+const cle = n => n.toLocaleLowerCase('fr');
+export const nettoyerNom = n => String(n ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
+
+export class Salon {
+  constructor(donnees) {
+    // file : ordre de passage. Les premières personnes connectées de la file jouent.
+    this.d = { code: '', jeu: 'puissance4', personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
+    this.liens = new Set();
+  }
+
+  personne(id) { return this.d.personnes.find(p => p.id === id); }
+  connectee(id) { for (const l of this.liens) if (l.id === id) return true; return false; }
+
+  // ---------------------------------------------------------------- connexions
+  ajouterLien(lien) {
+    if (this.liens.size >= MAX_LIENS) { lien.fermer(); return false; }
+    this.liens.add(lien); return true;
+  }
+  retirerLien(lien) { if (this.liens.delete(lien) && (lien.id || lien.tele)) this.diffuser(); }
+
+  // Traite un message. Renvoie true si le salon a changé (donc à sauvegarder).
+  message(lien, brut) {
+    let m; try { m = JSON.parse(brut); } catch { return false; }
+    if (!m || typeof m !== 'object') return false;
+    if (m.t === 'bonjour') return this.bonjour(lien, m);
+    const moi = lien.id && this.personne(lien.id);
+    if (!moi) return false;
+    const change = this.action(moi, m);
+    if (change) this.diffuser();
+    return change;
+  }
+
+  bonjour(lien, m) {
+    if (m.tele) { lien.tele = true; lien.id = null; this.diffuser(); return false; }
+    let p = m.jeton && this.d.personnes.find(x => x.jeton === m.jeton);
+    if (!p) {
+      const nom = nettoyerNom(m.nom);
+      if (!nom) { lien.envoyer({ t: 'nom' }); return false; } // pas encore dans ce salon : le téléphone demande le prénom
+      // Même prénom qu'une personne déconnectée : c'est elle qui revient (autre téléphone, navigateur vidé…)
+      p = this.d.personnes.find(x => cle(x.nom) === cle(nom) && !this.connectee(x.id));
+      if (!p) {
+        if (this.d.personnes.length >= MAX_PERSONNES) {
+          const absente = this.d.personnes.find(x => !this.connectee(x.id) && !this.joue(x.id));
+          if (!absente) { lien.envoyer({ t: 'refus', raison: 'Ce salon est complet (12 personnes).' }); return false; }
+          this.retirer(absente.id);
+        }
+        p = { id: crypto.randomUUID().slice(0, 8), jeton: '', nom: this.nomLibre(nom), victoires: 0 };
+        this.d.personnes.push(p); this.d.file.push(p.id);
+      }
+      p.jeton = crypto.randomUUID();
+    }
+    lien.id = p.id; lien.tele = false;
+    lien.envoyer({ t: 'bienvenue', moi: p.id, jeton: p.jeton });
+    this.diffuser();
+    return true;
+  }
+  nomLibre(nom) {
+    const pris = new Set(this.d.personnes.map(p => cle(p.nom)));
+    let essai = nom;
+    for (let n = 2; pris.has(cle(essai)); n++) essai = `${nom.slice(0, 13)} ${n}`;
+    return essai;
+  }
+
+  // ---------------------------------------------------------------- actions
+  get enCours() { return !!this.d.partie && !this.d.partie.resultat; }
+  joue(id) { return this.enCours && this.d.places.includes(id); }
+
+  action(moi, m) {
+    const d = this.d;
+    switch (m.t) {
+      case 'jeu': // choisir le jeu (hors partie)
+        if (this.enCours || !Object.hasOwn(JEUX, m.jeu)) return false;
+        d.jeu = m.jeu; d.partie = null; return true;
+      case 'lancer': return this.lancer();
+      case 'coup': {
+        const place = d.places.indexOf(moi.id);
+        // n : numéro du coup, pour ignorer un double envoi
+        if (!this.enCours || place < 0 || m.n !== d.partie.n) return false;
+        const jeu = JEUX[d.jeu];
+        if (!jeu.jouer(d.partie.etat, place, m)) return false;
+        d.partie.n++;
+        const r = jeu.resultat(d.partie.etat);
+        if (r) this.terminer(r);
+        return true;
+      }
+      case 'arreter': // abandonner la partie en cours, sans gagnant
+        if (!this.joue(moi.id)) return false;
+        d.partie = null; return true;
+      case 'accueil': // retour au choix du jeu, une fois la partie finie
+        if (this.enCours || !d.partie) return false;
+        d.partie = null; return true;
+      case 'retirer': // enlever une personne partie sans prévenir
+        if (!this.personne(m.id) || this.connectee(m.id)) return false;
+        this.retirer(m.id); return true;
+      case 'quitter':
+        for (const l of this.liens) if (l.id === moi.id) { l.id = null; l.fermer(); }
+        this.retirer(moi.id); return true;
+    }
+    return false;
+  }
+  retirer(id) {
+    const d = this.d;
+    if (this.joue(id)) d.partie = null;
+    d.personnes = d.personnes.filter(p => p.id !== id);
+    d.file = d.file.filter(x => x !== id);
+  }
+
+  // Qui jouera la prochaine partie : les premières personnes connectées de la file
+  prochaines() { return this.d.file.filter(id => this.connectee(id)).slice(0, JEUX[this.d.jeu].joueurs); }
+
+  lancer() {
+    const d = this.d;
+    if (this.enCours) return false;
+    const jeu = JEUX[d.jeu], choisies = this.prochaines();
+    if (choisies.length < jeu.joueurs) return false;
+    // Chacun garde sa place (donc sa couleur) d'une partie à l'autre
+    const places = d.places.length === jeu.joueurs ? d.places.map(id => (choisies.includes(id) ? id : null)) : Array(jeu.joueurs).fill(null);
+    const nouvelles = choisies.filter(id => !places.includes(id));
+    const reste = [...nouvelles];
+    d.places = places.map(id => id ?? reste.shift());
+    // La nouvelle personne commence ; sinon on alterne
+    const premier = nouvelles.length === 1 ? d.places.indexOf(nouvelles[0])
+      : nouvelles.length ? 0 : (d.places.indexOf(d.premier) + 1) % jeu.joueurs;
+    d.premier = d.places[premier];
+    d.partie = { n: 0, etat: jeu.creer(premier), resultat: null };
+    return true;
+  }
+  terminer(r) {
+    const d = this.d;
+    d.partie.resultat = r;
+    const gagnante = r.gagnant === null ? null : d.places[r.gagnant];
+    if (gagnante) this.personne(gagnante).victoires++;
+    // Qui gagne reste, l'autre retourne en fin de file. Match nul : la personne qui a commencé cède sa place.
+    const sortantes = d.places.filter(id => (gagnante ? id !== gagnante : id === d.premier));
+    d.file = [...d.file.filter(id => !sortantes.includes(id)), ...sortantes];
+  }
+
+  // ---------------------------------------------------------------- ce que chacun voit
+  vue(lien) {
+    const d = this.d, jeu = JEUX[d.jeu];
+    const place = d.partie ? d.places.indexOf(lien.id) : -1;
+    return {
+      t: 'salon', code: d.code, jeu: d.jeu,
+      personnes: d.personnes.map(p => ({ id: p.id, nom: p.nom, victoires: p.victoires, la: this.connectee(p.id) })),
+      prochaines: this.prochaines(), requis: jeu.joueurs,
+      tele: [...this.liens].some(l => l.tele),
+      partie: d.partie && {
+        n: d.partie.n, resultat: d.partie.resultat,
+        places: d.places.map(id => { const p = this.personne(id); return p ? id : null; }),
+        ma: place < 0 ? null : place,
+        etat: jeu.vue ? jeu.vue(d.partie.etat, place < 0 ? null : place) : d.partie.etat,
+      },
+    };
+  }
+  diffuser() { for (const l of this.liens) if (l.id || l.tele) l.envoyer(this.vue(l)); }
+}
