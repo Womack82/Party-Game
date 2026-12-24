@@ -102,13 +102,15 @@ section > h2 { margin-bottom: .75rem; }
 .rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; white-space: nowrap; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: min(6.4rem, 26vw); padding-inline: .7rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
 body[data-jeu=""] #app .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] #app .contour { border-color: var(--texte); }
 .formats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; margin: .4rem 0 .6rem; }
-.formats button { min-height: 2.75rem; border: 2px solid var(--texte-doux); border-radius: .6rem; background: none; font-weight: 700; } .formats [aria-pressed=true] { border-color: var(--texte); background: var(--texte); color: var(--feutre-bas); }
+.formats button { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.25rem; border: 2px solid transparent; border-radius: .6rem; background: var(--feutre-bas); } .formats .jeton { opacity: .75; }
+.formats [aria-pressed=true] { border: 3px solid var(--texte); background: var(--feutre-haut); } .formats [aria-pressed=true] .jeton { opacity: 1; }
 
 /* Dans le salon : les mêmes affiches, en petit, pour changer de jeu */
 .choix { display: grid; gap: .5rem; } .choix .affiche { min-height: 4.5rem; flex: none; padding: 0 1rem 0 3.4rem; border-radius: .6rem; } .choix .affiche-nom { font-size: 1.45rem; }
 .choix .affiche .boite-image { width: 6.4rem; margin: 0 -.6rem -1.6rem 0; align-self: flex-start; }
-.choix .affiche::before { content: ""; position: absolute; left: 1rem; width: 1.4rem; height: 1.4rem; border: 2px solid currentColor; border-radius: 50%; } .choix [aria-pressed=true]::after { content: ""; position: absolute; left: 1.35rem; width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; }
-.choix [aria-pressed=true] { box-shadow: 0 0 0 3px var(--feutre-bas), 0 0 0 6px var(--texte); }
+.choix .affiche::before { content: ""; box-sizing: border-box; position: absolute; left: 1rem; width: 1.625rem; height: 1.625rem; border: 2px solid currentColor; border-radius: 50%; }
+.choix .affiche[aria-pressed=true]::before { background: radial-gradient(circle closest-side, currentColor 48%, transparent 53%); }
+.choix .affiche[aria-pressed=true] { box-shadow: 0 0 0 3px var(--feutre-bas), 0 0 0 6px var(--texte); }
 #dernier:empty { display: none; }
 
 /* Boîte du jeu, sur l'écran de la télé */

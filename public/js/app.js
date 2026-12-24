@@ -4,7 +4,7 @@ import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.10'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.11'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -245,7 +245,7 @@ function htmlPersonnes(avecRetrait) {
 }
 const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre'];
 const attente = v => { const n = v.requis - v.prochaines.length; return n > 1 ? `En attente de ${NOMBRES[n]} autres personnes` : 'En attente d’une autre personne'; };
-const htmlFormats = v => (v.formats ? `<div class="formats" role="group" aria-label="Nombre de personnes">${v.formats.map(n => `<button data-a="format" data-id="${n}" aria-pressed="${n === v.requis}">À ${NOMBRES[n]}</button>`).join('')}</div>` : '');
+const htmlFormats = v => (v.formats ? `<div class="formats" role="group" aria-label="Nombre de personnes">${v.formats.map(n => `<button data-a="format" data-id="${n}" aria-pressed="${n === v.requis}" aria-label="À ${NOMBRES[n]}">${Array.from({ length: n }, (_, k) => `<i class="jeton j${k}"></i>`).join('')}</button>`).join('')}</div>` : '');
 function table() { // le salon, avant la partie
   const v = S.vue, pret = v.prochaines.length >= v.requis;
   return `<main class="page salon">${entete()}

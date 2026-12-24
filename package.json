@@ -1,6 +1,6 @@
 {
   "name": "party-game",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
   "type": "module",
   "description": "Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.",

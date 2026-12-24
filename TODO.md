@@ -5,6 +5,7 @@
 
 # Fait
 
+- [x] v1.11 — Salon : point centré dans le cercle, choix du nombre avec 2 ou 4 pions dessinés
 - [x] v1.10 — Corridor à quatre : cinq murs chacun, chacun voit le plateau de son côté
 - [x] v1.9 — Nouvelle icône : « Face à face »
 - [x] v1.8 — Boutons en couleur unie, sans texture bois
