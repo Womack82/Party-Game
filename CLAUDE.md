@@ -13,6 +13,7 @@
 
 - Alex débute en programmation : expliquer brièvement, avec des mots simples.
 - Signaler les points qui posent problème avant de coder.
+- **Ne pas proposer d'autres jeux** (demande d'Alex, 24/12/2026) : ni suggestion, ni question « quel jeu ensuite ? ». Alex dira lui-même quand en ajouter un.
 - Un commit par étape, directement sur `main`, puis `git push`.
 - Aucune clé secrète ni donnée personnelle dans Git.
 
