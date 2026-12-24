@@ -39,7 +39,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   while (true) {
     const vers = a.locator('.clavier-3d button', { hasText: 'Vers le haut' }); await phrase(a, 'À toi de jouer');
     await clavier(a, await vers.count() ? 'Vers le haut' : /diagonale|gauche/); coups++;
-    if (coups === 3) for (const [k, p] of t.entries()) await photo(p, `quatre-2-${k}`);
+    if (coups === 3) for (const [k, p] of t.entries()) await p.evaluate(() => document.activeElement.blur()), await photo(p, `quatre-2-${k}`);
     if ((await a.locator('.phrase').innerText()).includes('gagné')) break;
     for (const p of [b, c, d]) await clavier(p, coups % 2 ? 'Vers la gauche' : 'Vers la droite');
   }
