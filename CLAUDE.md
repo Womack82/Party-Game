@@ -31,7 +31,7 @@
 - Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
 - Qawale doit ressembler au vrai jeu (photo fournie par Alex) : plateau noir laqué aux emplacements cernés d'un filet clair, galets bordeaux et bois clair, galets neutres moutarde. Fond vert-gris de sentier, titres en Titan One. Règles : la pierre du dessous tombe en premier, pas de diagonale, pas de demi-tour immédiat, 2 pierres neutres par coin.
-- Puissance 4 et Morpion : jeu de société classique en bois (noyer, érable, rouge laqué).
+- Puissance 4 et Morpion ont été retirés à la demande d'Alex (24/12/2026) : ne pas les remettre ni les proposer.
 - Jeux en bois : titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
 - Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.
 - Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis, textes de remplissage.

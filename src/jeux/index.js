@@ -4,7 +4,5 @@
 // (place = null pour la télé et les personnes qui regardent).
 import corridor from './corridor.js';
 import qawale from './qawale.js';
-import puissance4 from './puissance4.js';
-import morpion from './morpion.js';
 
-export const JEUX = Object.fromEntries([corridor, qawale, puissance4, morpion].map(j => [j.id, j]));
+export const JEUX = Object.fromEntries([corridor, qawale].map(j => [j.id, j]));

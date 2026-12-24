@@ -13,6 +13,8 @@ export class Salon {
   constructor(donnees) {
     // file : ordre de passage. Les premières personnes connectées de la file jouent.
     this.d = { code: '', jeu: 'corridor', personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
+    // Un salon sauvegardé avec un jeu retiré depuis revient au premier jeu
+    if (!Object.hasOwn(JEUX, this.d.jeu)) Object.assign(this.d, { jeu: 'corridor', partie: null, places: [] });
     this.liens = new Set();
   }
 

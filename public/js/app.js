@@ -3,7 +3,7 @@ import { JEUX, jeu } from './jeux/index.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.4'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.5'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -181,7 +181,7 @@ async function garderEcran() {
 const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
 const htmlDernier = () => (S.dernier ? `<button class="btn contour large" data-a="revenir">Revenir dans le salon ${S.dernier}</button>` : '');
-const imageBoite = j => (j.image ? `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>` : `<span class="boite-image" data-exemple="${j.id}" aria-hidden="true"></span>`);
+const imageBoite = j => `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData(lienSalon()); q.make(); return `<div class="qr" role="img" aria-label="QR code pour entrer dans le salon ${S.code}">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const champCode = texte => `<form class="code-form" data-f="code"><label for="code">${texte}</label>
   <div><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></div></form>`;
@@ -307,7 +307,6 @@ function rendre() {
   const el = document.activeElement, cible = el?.id ? `#${el.id}` : el?.dataset?.a ? `[data-a="${el.dataset.a}"]${el.dataset.id ? `[data-id="${el.dataset.id}"]` : ''}` : null;
   const saisi = el?.matches?.('input') ? el.value : null, ouvert = $('details')?.open;
   app.innerHTML = dernierHtml = html;
-  app.querySelectorAll('[data-exemple]').forEach(x => jeu(x.dataset.exemple).creer(x, null, {}).maj({ etat: jeu(x.dataset.exemple).exemple }, false));
   if (ouvert && $('details')) $('details').open = true;
   const c = cible && $(cible); if (c) { if (saisi !== null) c.value = saisi; c.focus({ preventScroll: true }); }
   else if (S.ecran === 'nom') $('#nom').focus();
