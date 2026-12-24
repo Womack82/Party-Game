@@ -14,6 +14,7 @@
   --titre: Caprasimo, Georgia, serif; --corps: Gabarito, system-ui, sans-serif;
   --sortie: cubic-bezier(.16, 1, .3, 1);
 }
+body[data-jeu=corridor] { --feutre: #2c3a24; --feutre-haut: #42543a; --feutre-bas: #1a2415; --texte-doux: #c3cfb6; }
 body[data-jeu=morpion] { --feutre: #1c3150; --feutre-haut: #274269; --feutre-bas: #121f35; --texte-doux: #b7c6dc; }
 
 * { box-sizing: border-box; }
@@ -75,6 +76,8 @@ section > h2 { margin-bottom: .75rem; }
   --boite: #225a49; position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: .75rem; border: 0; border-radius: 6px 6px 2px 2px; text-align: left; color: var(--texte);
   background: linear-gradient(100deg, var(--reflet), transparent 9% 92%, var(--ombre)), var(--boite); box-shadow: inset 0 0 0 1px var(--reflet), 0 -2px 10px var(--ombre); transition: transform .3s var(--sortie);
 }
+.boite[data-jeu=corridor] { --boite: #7a2a20; flex: 1 0 100%; }
+.boite-image img { display: block; width: 100%; height: auto; }
 .boite[data-jeu=puissance4] { --boite: #2b6b57; flex-grow: 1.55; }
 .boite[data-jeu=morpion] { --boite: #2f5590; }
 .boite-image { display: block; margin-bottom: .75rem; pointer-events: none; }
@@ -97,7 +100,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .personnes li { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; border-bottom: 1px solid var(--feutre-haut); font-size: 1.125rem; font-weight: 600; }
 .personnes b { font-weight: 500; font-size: 1rem; color: var(--erable); } .personnes .absente span, .personnes em { color: var(--texte-doux); font-style: normal; font-weight: 400; }
 .action { display: grid; gap: .75rem; justify-items: center; margin-top: auto; text-align: center; } .action p { color: var(--texte-doux); }
-.salon { gap: 1.4rem; padding-bottom: 0; } .salon .boite { padding: .6rem; } .salon .boite-resume { display: none; } .salon .boite-image { margin-bottom: .5rem; } .salon .boite-nom { font-size: 1.2rem; }
+.salon { gap: 1.4rem; padding-bottom: 0; } .salon .boite[data-jeu] { flex: 1 1 0; padding: .5rem; } .salon .etagere { column-gap: .5rem; padding-inline: .25rem; } .salon .boite-resume { display: none; } .salon .boite-image { margin-bottom: .5rem; } .salon .boite-nom { font-size: 1.1rem; }
 .salon .action { position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: .9rem 1rem calc(env(safe-area-inset-bottom) + 1rem); background: var(--feutre-bas); }
 
 /* ---------------------------------------------------------------- partie */
@@ -149,6 +152,20 @@ button.creux:active:not(:disabled) { background: var(--noyer-clair); }
 .signe.j0, [data-jeu=morpion] .jeton.j0 { background-size: 300px; clip-path: polygon(16% 0, 50% 34%, 84% 0, 100% 16%, 66% 50%, 100% 84%, 84% 100%, 50% 66%, 16% 100%, 0 84%, 34% 50%, 0 16%); }
 .signe.j1, [data-jeu=morpion] .jeton.j1 { border-radius: 50%; background-size: 300px; -webkit-mask: radial-gradient(circle closest-side, transparent 53%, #000 55%); mask: radial-gradient(circle closest-side, transparent 53%, #000 55%); }
 body[data-jeu=morpion] .partie .plateau { padding: 0 .5rem; }
+
+/* Corridor : le plateau 3D (corridor-3d.js) remplit .corridor */
+.corridor { position: relative; width: 100%; aspect-ratio: 1 / .97; border-radius: 1rem; }
+.corridor canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; touch-action: pan-y; } .corridor canvas.jouable { touch-action: none; cursor: pointer; }
+.corridor-charge { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--texte-doux); }
+.corridor-outils { min-height: 5.6rem; display: grid; align-content: start; gap: .6rem; text-align: center; color: var(--texte-doux); } .corridor-outils div { display: flex; gap: .5rem; }
+.corridor-outils .btn { flex: 1 1 auto; padding-inline: .7rem; font-size: 1.0625rem; white-space: nowrap; }
+.corridor-clavier { display: flex; flex-wrap: wrap; gap: .5rem; } .corridor-clavier:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.corridor-clavier button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .6rem; background: var(--erable); color: var(--encre); }
+.plaque-nom small { display: block; font-size: 1rem; line-height: 1.1; font-weight: 400; } .tele-partie .plaque-nom small { font-size: 2.8vh; }
+body[data-jeu=corridor] .partie .plateau { margin-inline: -.6rem; width: auto; } body[data-jeu=corridor] .partie .corridor-outils { margin-inline: .6rem; }
+.tele-partie .corridor { aspect-ratio: auto; height: 90vh; } body[data-jeu=corridor] .tele-partie .plateau { width: 64vw; } body[data-jeu=corridor] .tele-partie { gap: 2vw; padding-left: 2vw; }
+[data-jeu=corridor] .jeton { width: 1.35rem; height: 1.9rem; background-size: 220px; clip-path: path("M10.8 0a6.300 6.300 0 014 11.200c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200A6.300 6.300 0 0110.800 0z"); }
+.tele-partie [data-jeu=corridor] .jeton, body[data-jeu=corridor] .tele-partie .jeton { width: 1.35rem; height: 1.9rem; transform: scale(1.8); margin: 0 1vh; }
 
 /* Petit écran en hauteur : tout tient sans défiler */
 @media (max-height: 640px) { .partie { gap: .7rem; } .phrase { font-size: 1.4rem; } .partie .plateau { width: min(100%, 62vh); margin-inline: auto; } }

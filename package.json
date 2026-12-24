@@ -1,6 +1,6 @@
 {
   "name": "party-game",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Des jeux à deux ou à plusieurs, sur téléphone et sur la télé, côte à côte ou à distance.",
@@ -13,6 +13,7 @@
     "@fontsource-variable/gabarito": "^5.3.1",
     "@fontsource/caprasimo": "^5.3.1",
     "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0",
     "wrangler": "^4.177.0"
   }
 }

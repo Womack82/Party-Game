@@ -3,7 +3,7 @@ import { JEUX, jeu } from './jeux/index.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.0'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.1'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -150,7 +150,7 @@ function recevoir(m) {
 }
 function annoncer(avant, m) {
   const p = m.partie; if (!p) return;
-  const i = p.etat.dernier, coup = i != null && avant?.partie?.n !== p.n ? `${nomDe(p.places[p.etat.cases[i]])} : ${jeu(m.jeu).coup(i)}. ` : '';
+  const d = avant?.partie?.n !== p.n && jeu(m.jeu).dernier(p.etat), coup = d ? `${nomDe(p.places[d.place])} : ${d.texte}. ` : '';
   const texte = coup + phrase(); if ($('#annonce').textContent !== texte) $('#annonce').textContent = texte;
 }
 
@@ -180,8 +180,9 @@ async function garderEcran() {
 const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
 const htmlDernier = () => (S.dernier ? `<button class="btn contour large" data-a="revenir">Revenir dans le salon ${S.dernier}</button>` : '');
+const imageBoite = j => (j.image ? `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>` : `<span class="boite-image" data-exemple="${j.id}" aria-hidden="true"></span>`);
 const boite = (j, attrs) => `<button class="boite" data-jeu="${j.id}" ${attrs}>
-  <span class="boite-image" data-exemple="${j.id}" aria-hidden="true"></span>
+  ${imageBoite(j)}
   <span class="boite-nom">${j.nom}</span><span class="boite-resume">${j.resume}</span></button>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData(lienSalon()); q.make(); return `<div class="qr" role="img" aria-label="QR code pour entrer dans le salon ${S.code}">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const champCode = texte => `<form class="code-form" data-f="code"><label for="code">${texte}</label>
@@ -202,7 +203,7 @@ function phrase() {
 const plaque = i => {
   const p = S.vue.partie, q = S.vue.personnes.find(x => x.id === p.places[i]);
   const actif = p.resultat ? p.resultat.gagnant === i : p.etat.tour === i;
-  return `<li class="plaque${actif ? ' active' : ''}${q?.la ? '' : ' absente'}"><i class="jeton j${i}"></i><span class="plaque-nom">${h(q?.nom ?? 'Parti')}</span><b title="Victoires">${q?.victoires ?? 0}</b></li>`;
+  return `<li class="plaque${actif ? ' active' : ''}${q?.la ? '' : ' absente'}"><i class="jeton j${i}"></i><span class="plaque-nom">${h(q?.nom ?? 'Parti')}${jeu(S.vue.jeu).detail ? `<small>${jeu(S.vue.jeu).detail(p.etat, i)}</small>` : ''}</span><b title="Victoires">${q?.victoires ?? 0}</b></li>`;
 };
 
 // ------------------------------------------------------------------ écrans
@@ -242,7 +243,7 @@ function table() { // le salon, avant la partie
     <section aria-labelledby="t-table"><h2 id="t-table">Autour de la table</h2>${htmlPersonnes(true)}</section>
     <section aria-labelledby="t-jeu"><h2 id="t-jeu">Le jeu</h2>
       <div class="etagere">${JEUX.map(j => boite(j, `data-a="jeu" data-id="${j.id}" aria-pressed="${j.id === v.jeu}"`)).join('')}</div></section>
-    <div class="action"><button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? `Jouer au ${jeu(v.jeu).nom}` : 'En attente d’une autre personne'}</button>
+    <div class="action"><button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? `Jouer ${jeu(v.jeu).invitation}` : 'En attente d’une autre personne'}</button>
     ${pret && v.personnes.filter(p => p.la).length > v.requis ? `<p>Cette partie : ${h(liste(v.prochaines.map(nomDe)))}. Qui gagne reste.</p>` : ''}</div>
   </main>`;
 }
@@ -268,7 +269,7 @@ function tele() {
   if (!v) return `<main class="tele tele-attente"><h1>Party Game</h1>${S.erreur ? `${htmlErreur()}<button class="btn clair" data-a="recharger">Réessayer</button>` : '<p>On prépare la table…</p>'}</main>`;
   return `<main class="tele tele-table"><section class="tele-entrer"><h1>Party Game</h1><p>Scanne pour jouer, ou va sur <strong>${h(location.host)}</strong> et tape le code</p>
       <div class="tele-code">${S.code}</div>${qr()}</section>
-    <section class="tele-salle"><div class="boite" data-jeu="${v.jeu}"><span class="boite-image" data-exemple="${v.jeu}" aria-hidden="true"></span><span class="boite-nom">${jeu(v.jeu).nom}</span></div>
+    <section class="tele-salle"><div class="boite" data-jeu="${v.jeu}">${imageBoite(jeu(v.jeu))}<span class="boite-nom">${jeu(v.jeu).nom}</span></div>
       ${v.personnes.length ? htmlPersonnes(false) : '<p>La table est vide. Qui commence ?</p>'}
       ${v.personnes.length ? `<p>${v.prochaines.length >= v.requis ? 'Tout est prêt. Lancez la partie depuis un téléphone.' : 'Il manque encore quelqu’un.'}</p>` : ''}
       <details><summary>Un salon est déjà ouvert ?</summary>${champCode('Tape son code')}${S.erreur ? htmlErreur() : ''}</details></section></main>`;
@@ -284,15 +285,16 @@ function rendre() {
   document.querySelector('meta[name=theme-color]').content = fond;
   garderEcran();
   if (enPartie) {
-    if (!plateau || plateau.jeu !== S.vue.jeu || plateau.ma !== (S.vue.partie.ma === null)) {
+    if (!plateau || plateau.jeu !== S.vue.jeu || plateau.ma !== S.vue.partie.ma) {
       app.innerHTML = S.ecran === 'tele' ? cadreTele() : cadrePartie(); dernierHtml = '';
+      plateau?.fermer?.();
       const jouable = S.ecran !== 'tele' && S.vue.partie.ma !== null;
-      plateau = { jeu: S.vue.jeu, ma: S.vue.partie.ma === null, ...jeu(S.vue.jeu).creer($('.plateau'), jouable ? c => envoyer({ t: 'coup', n: S.vue.partie.n, ...c }) : null) };
+      plateau = { jeu: S.vue.jeu, ma: S.vue.partie.ma, ...jeu(S.vue.jeu).creer($('.plateau'), jouable ? c => envoyer({ t: 'coup', n: S.vue.partie.n, ...c }) : null, { ma: S.vue.partie.ma, tele: S.ecran === 'tele' }) };
       scrollTo(0, 0);
     }
     return majPartie();
   }
-  plateau = null;
+  plateau?.fermer?.(); plateau = null;
   const html = S.ecran === 'accueil' ? accueil() : S.ecran === 'nom' ? ecranNom() : S.ecran === 'tele' ? tele() : S.vue ? table()
     : `<main class="page salon">${entete()}<p class="phrase">On ouvre le salon…</p></main>`;
   if (html === dernierHtml) return;
@@ -300,7 +302,7 @@ function rendre() {
   const el = document.activeElement, cible = el?.id ? `#${el.id}` : el?.dataset?.a ? `[data-a="${el.dataset.a}"]${el.dataset.id ? `[data-id="${el.dataset.id}"]` : ''}` : null;
   const saisi = el?.matches?.('input') ? el.value : null, ouvert = $('details')?.open;
   app.innerHTML = dernierHtml = html;
-  app.querySelectorAll('[data-exemple]').forEach(x => jeu(x.dataset.exemple).creer(x, null).maj({ etat: jeu(x.dataset.exemple).exemple }, false));
+  app.querySelectorAll('[data-exemple]').forEach(x => jeu(x.dataset.exemple).creer(x, null, {}).maj({ etat: jeu(x.dataset.exemple).exemple }, false));
   if (ouvert && $('details')) $('details').open = true;
   const c = cible && $(cible); if (c) { if (saisi !== null) c.value = saisi; c.focus({ preventScroll: true }); }
   else if (S.ecran === 'nom') $('#nom').focus();
@@ -336,7 +338,7 @@ const gestes = {
   },
   async inviter(b) {
     const url = lienSalon();
-    if (navigator.share) { try { await navigator.share({ title: 'Party Game', text: `Viens jouer au ${jeu(S.vue.jeu).nom} avec moi`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (navigator.share) { try { await navigator.share({ title: 'Party Game', text: `Viens jouer ${jeu(S.vue.jeu).invitation} avec moi`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const t = b.querySelector('span');
     try { await navigator.clipboard.writeText(url); t.textContent = 'Lien copié'; } catch { t.textContent = url.replace(/^https?:\/\//, ''); }
     setTimeout(() => { t.textContent = 'Envoyer le lien'; }, 4000);

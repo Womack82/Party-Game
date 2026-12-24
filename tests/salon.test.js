@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Salon, nettoyerNom } from '../src/salon.js';
 import { JEUX } from '../src/jeux/index.js';
 
+const nouveau = (d = {}) => new Salon({ jeu: 'puissance4', ...d });
 function lien(salon) {
   const l = { id: null, tele: false, recu: [], envoyer(o) { this.recu.push(structuredClone(o)); }, fermer() { this.ferme = true; } };
   salon.ajouterLien(l);
@@ -45,7 +46,7 @@ test('morpion : victoire, match nul, case prise', () => {
 });
 
 test('on joue chacun son tour, seul celui dont c’est le tour peut jouer', () => {
-  const s = new Salon({ code: '1234' }); const a = entrer(s, 'Alix'), b = entrer(s, 'Bo'), tele = lien(s);
+  const s = nouveau({ code: '1234' }); const a = entrer(s, 'Alix'), b = entrer(s, 'Bo'), tele = lien(s);
   tele.dire({ t: 'bonjour', tele: true });
   assert.ok(a.dire({ t: 'lancer' }));
   assert.equal(tele.vue().partie.ma, null);
@@ -58,7 +59,7 @@ test('on joue chacun son tour, seul celui dont c’est le tour peut jouer', () =
 });
 
 test('revanche à deux : chacun garde sa couleur et on alterne qui commence', () => {
-  const s = new Salon({}); const a = entrer(s, 'A'), b = entrer(s, 'B');
+  const s = nouveau(); const a = entrer(s, 'A'), b = entrer(s, 'B');
   a.dire({ t: 'lancer' }); gagner(a, b, true);
   assert.equal(a.vue().partie.resultat.gagnant, 0);
   assert.equal(a.vue().personnes[0].victoires, 1);
@@ -69,7 +70,7 @@ test('revanche à deux : chacun garde sa couleur et on alterne qui commence', ()
 });
 
 test('à trois : qui gagne reste, la personne suivante prend la place et commence', () => {
-  const s = new Salon({}); const a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C');
+  const s = nouveau(); const a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C');
   a.dire({ t: 'lancer' });
   assert.equal(c.vue().partie.ma, null);
   assert.equal(coup(c, { col: 0 }), false);
@@ -81,7 +82,7 @@ test('à trois : qui gagne reste, la personne suivante prend la place et commenc
 });
 
 test('reconnexion : par jeton, puis par prénom ; prénom déjà pris', () => {
-  const s = new Salon({}); const a = entrer(s, 'Alix'), b = entrer(s, 'Bo');
+  const s = nouveau(); const a = entrer(s, 'Alix'), b = entrer(s, 'Bo');
   a.dire({ t: 'lancer' }); coup(a, { col: 3 });
   const { jeton } = a.recu.find(m => m.t === 'bienvenue');
   s.retirerLien(a);
@@ -96,13 +97,13 @@ test('reconnexion : par jeton, puis par prénom ; prénom déjà pris', () => {
 });
 
 test('les jetons ne sont jamais envoyés aux autres', () => {
-  const s = new Salon({}); const a = entrer(s, 'A'), b = entrer(s, 'B'); a.dire({ t: 'lancer' });
+  const s = nouveau(); const a = entrer(s, 'A'), b = entrer(s, 'B'); a.dire({ t: 'lancer' });
   const { jeton } = a.recu.find(m => m.t === 'bienvenue');
   assert.ok(!JSON.stringify(b.recu).includes(jeton));
 });
 
 test('départs : quitter arrête la partie, on ne peut retirer que les absents', () => {
-  const s = new Salon({}); const a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C');
+  const s = nouveau(); const a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C');
   a.dire({ t: 'lancer' });
   assert.equal(c.dire({ t: 'arreter' }), false, 'on n’arrête pas la partie des autres');
   assert.equal(a.dire({ t: 'retirer', id: b.id }), false);
@@ -114,7 +115,7 @@ test('départs : quitter arrête la partie, on ne peut retirer que les absents',
 });
 
 test('messages invalides ignorés, état sauvegardable', () => {
-  const s = new Salon({ code: '1' }); const a = entrer(s, 'A'), b = entrer(s, 'B');
+  const s = nouveau({ code: '1' }); const a = entrer(s, 'A'), b = entrer(s, 'B');
   for (const m of ['', 'null', '[]', '3', '{"t":"jeu","jeu":"__proto__"}', '{"t":"jeu","jeu":"constructor"}', '{"t":"coup"}']) assert.equal(s.message(a, m), false);
   a.dire({ t: 'lancer' }); coup(a, { col: 1 });
   const s2 = new Salon(JSON.parse(JSON.stringify(s.d))); const b2 = lien(s2);

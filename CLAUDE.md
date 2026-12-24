@@ -17,6 +17,8 @@
 
 ## Règles techniques
 
+- Règles nécessaires aussi sur le téléphone (cases possibles, coups interdits) : un seul fichier dans `public/js/regles/`, importé par le serveur. Le serveur revérifie toujours.
+- Corridor : la scène 3D ne se redessine que si quelque chose bouge. Après un changement d'aspect, refaire l'image de la boîte : `node outils/boite-corridor.cjs`.
 - Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
 - L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.
 - Version : v1.0, puis v1.1, v1.2… à chaque changement, dans `public/version.json`, `VERSION` de `public/js/app.js` et `package.json` (1.1.0). L'app se recharge seule quand ce numéro change : ne pas retirer ce mécanisme.
@@ -25,6 +27,8 @@
 ## Design
 
 - L'accueil est une étagère de boîtes de jeux sur un tapis de feutre. **Chaque jeu a sa propre ambiance** (tapis, matières), déclarée par `data-jeu`.
+- Page centrale : direction artistique à choisir par Alex. Canvas : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
+- Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
 - Puissance 4 et Morpion : jeu de société classique en bois (noyer, érable, rouge laqué).
 - Titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
 - Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.

@@ -6,7 +6,8 @@ export default {
   nom: 'Morpion',
   resume: 'Trois signes en ligne. Vite joué.',
   exemple: { cases: [0, null, 1, null, 0, null, 1, null, 0] },
-  coup: i => `rangée ${Math.floor(i / 3) + 1}, colonne ${(i % 3) + 1}`,
+  invitation: 'au Morpion',
+  dernier: ({ dernier: i, cases }) => (i === null ? null : { place: cases[i], texte: `rangée ${Math.floor(i / 3) + 1}, colonne ${(i % 3) + 1}` }),
 
   creer(el, jouer) {
     const balise = jouer ? 'button type="button"' : 'div';

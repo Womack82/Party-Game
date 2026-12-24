@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../public/js/regles/corridor.js';
+const i = (r, c) => r * 9 + c;
+const etat = (a, b, murs = [], tour = 0) => ({ pions: [i(...a), i(...b)], murs, reste: [10, 10], tour, dernier: null });
+const h = (r, c) => ({ o: 'h', r, c }), v = (r, c) => ({ o: 'v', r, c });
+const tri = a => [...a].sort((x, y) => x - y);
+
+test('départ : pions au milieu, dix murs chacun, trois cases possibles', () => {
+  const e = C.creer(0);
+  assert.deepEqual(e.pions, [i(8, 4), i(0, 4)]); assert.deepEqual(e.reste, [10, 10]);
+  assert.deepEqual(tri(C.deplacements(e, 0)), [i(7, 4), i(8, 3), i(8, 5)]);
+});
+test('un mur bloque deux cases de large, dans les deux sens', () => {
+  const e = etat([4, 4], [0, 0], [h(3, 4), v(4, 3)]);
+  assert.deepEqual(tri(C.deplacements(e, 0)), [i(4, 5), i(5, 4)]);
+  assert.ok(!C.deplacements(etat([3, 5], [0, 0], [h(3, 4)]), 0).includes(i(4, 5)));
+  assert.ok(C.deplacements(etat([3, 6], [0, 0], [h(3, 4)]), 0).includes(i(4, 6)));
+});
+test('sauts : tout droit, en diagonale derrière un mur ou au bord', () => {
+  assert.deepEqual(tri(C.deplacements(etat([4, 4], [3, 4]), 0)), tri([i(2, 4), i(5, 4), i(4, 3), i(4, 5)]));
+  assert.deepEqual(tri(C.deplacements(etat([4, 4], [3, 4], [h(2, 4)]), 0)), tri([i(3, 3), i(3, 5), i(5, 4), i(4, 3), i(4, 5)]));
+  assert.deepEqual(tri(C.deplacements(etat([4, 4], [3, 4], [h(2, 4), v(3, 4)]), 0)).includes(i(3, 5)), false);
+  assert.deepEqual(tri(C.deplacements(etat([1, 0], [0, 0]), 0)), tri([i(0, 1), i(2, 0), i(1, 1)]));
+  // un mur entre les deux pions : pas de saut
+  assert.deepEqual(tri(C.deplacements(etat([4, 4], [3, 4], [h(3, 4)]), 0)), tri([i(5, 4), i(4, 3), i(4, 5)]));
+});
+test('murs : chevauchement et croisement interdits, bout à bout permis', () => {
+  const e = etat([8, 4], [0, 4], [h(4, 4)]);
+  for (const m of [h(4, 4), v(4, 4), h(4, 3), h(4, 5)]) assert.ok(C.refusMur(e, 0, m));
+  for (const m of [h(4, 2), h(4, 6), v(5, 4), v(3, 4), v(4, 3)]) assert.equal(C.refusMur(e, 0, m), null);
+  for (const m of [h(8, 0), h(0, 8), h(-1, 0), { o: 'x', r: 1, c: 1 }, {}, h('1', 2)]) assert.ok(C.refusMur(e, 0, m));
+});
+test('on ne peut pas enfermer un pion', () => {
+  const e = etat([8, 0], [0, 4], [v(7, 0)]); // couloir de deux cases dans le coin
+  assert.match(C.refusMur(e, 0, h(6, 0)) , /passage/);
+  const large = etat([8, 4], [0, 4], [h(4, 0), h(4, 2), h(4, 4), h(4, 6)]);
+  assert.equal(C.refusMur(large, 0, v(4, 7)), null);
+  assert.match(C.refusMur({ ...large, murs: [...large.murs, v(3, 7)] }, 0, h(2, 7)), /passage/);
+});
+test('jouer : tour, réserve de murs, victoire', () => {
+  const e = etat([1, 2], [7, 2]);
+  assert.equal(C.jouer(e, 1, { depl: i(8, 2) }), false);
+  assert.ok(C.jouer(e, 0, { mur: { ...h(4, 4), piege: 1 } })); assert.deepEqual(e.murs, [h(4, 4)]); assert.equal(e.reste[0], 9);
+  assert.equal(C.jouer(e, 1, { depl: '65' }), false); assert.equal(C.jouer(e, 1, {}), false);
+  assert.ok(C.jouer(e, 1, { depl: i(8, 2) })); assert.deepEqual(C.resultat(e), { gagnant: 1 });
+  e.reste[0] = 0; assert.match(C.refusMur(e, 0, h(0, 0)), /plus de mur/);
+});
+test('500 parties au hasard : toujours un déplacement possible, jamais d’enfermement', () => {
+  for (let k = 0; k < 500; k++) {
+    const e = C.creer(k % 2);
+    for (let n = 0; n < 200 && !C.resultat(e); n++) {
+      const p = e.tour, d = C.deplacements(e, p); assert.ok(d.length);
+      const m = { o: Math.random() < .5 ? 'h' : 'v', r: Math.floor(Math.random() * 8), c: Math.floor(Math.random() * 8) };
+      if (!(Math.random() < .5 && C.jouer(e, p, { mur: m }))) assert.ok(C.jouer(e, p, { depl: d[Math.floor(Math.random() * d.length)] }));
+    }
+  }
+});

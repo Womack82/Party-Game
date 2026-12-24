@@ -12,7 +12,7 @@ export const nettoyerNom = n => String(n ?? '').replace(/[\u0000-\u001f\u007f\u2
 export class Salon {
   constructor(donnees) {
     // file : ordre de passage. Les premières personnes connectées de la file jouent.
-    this.d = { code: '', jeu: 'puissance4', personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
+    this.d = { code: '', jeu: 'corridor', personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
     this.liens = new Set();
   }
 

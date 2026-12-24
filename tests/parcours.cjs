@@ -4,9 +4,11 @@ const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv[2];
 (async () => {
-  const nav = await chromium.launch(), erreurs = [];
+  setTimeout(() => { console.error('Trop long : arrêt'); process.exit(1); }, 90000).unref();
+  const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), erreurs = [];
   const ouvrir = async (nom, opts) => {
     const ctx = await nav.newContext(opts), p = await ctx.newPage();
+    p.setDefaultTimeout(8000);
     p.on('pageerror', e => erreurs.push(`${nom}: ${e.message}`));
     p.on('console', m => m.type() === 'error' && erreurs.push(`${nom}: ${m.text()}`));
     return p;
@@ -30,7 +32,26 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await b.goto(`${BASE}/${code}`); await nommer(b, 'Théo');
   await a.locator('[data-a=lancer]:enabled').waitFor(); await photo(a, 'tel-3-salon'); await photo(tele, 'tele-2-salon');
 
-  await a.click('[data-a=lancer]'); await phrase(a, 'À toi de jouer'); await phrase(b, 'Au tour de Maëlle');
+  // Corridor : toucher une case, poser un mur, refus d'un mur, clavier
+  await a.click('[data-a=lancer]'); await phrase(a, 'À toi de jouer');
+  for (const p of [a, b, tele]) await p.locator('.corridor canvas').waitFor({ timeout: 15000 });
+  await photo(a, 'cor-1-debut');
+  const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.corridor-clavier button', { hasText: nom }).evaluate(x => x.click()); };
+  const toucher = async (p, dx, dy) => { const q = await p.locator('.corridor canvas').boundingBox(); await p.touchscreen.tap(q.x + q.width * dx, q.y + q.height * dy); };
+  await toucher(a, .5, .72); await phrase(b, 'À toi de jouer');                      // avance d'une case
+  await toucher(b, .5, .45); await b.locator('[data-o=poser]').waitFor();
+  await b.click('[data-o=tourner]'); await photo(b, 'cor-2-mur'); await b.click('[data-o=annuler]');
+  await b.locator('.corridor').focus(); await b.keyboard.press('ArrowUp'); await b.keyboard.press('Enter');              // mur au centre
+  await phrase(a, 'À toi de jouer'); await a.locator('.plaque', { hasText: '9 murs' }).waitFor();
+  await a.locator('.corridor').focus(); await a.keyboard.press('ArrowUp'); await a.locator('text=Un autre mur est déjà là').waitFor(); assert.ok(await a.locator('[data-o=poser]').isDisabled()); await photo(a, 'cor-3-refus');
+  await a.click('[data-o=annuler]');
+  await a.locator('.corridor').focus(); await a.keyboard.press('ArrowUp'); await a.keyboard.press('ArrowLeft'); await a.keyboard.press('ArrowUp'); await a.keyboard.press('Enter');
+  await clavier(b, 'Vers la gauche'); await clavier(a, 'Vers la gauche'); await clavier(b, 'Vers le haut'); await photo(tele, 'cor-4-tele'); await photo(a, 'cor-5-partie');
+  await a.click('[data-a=arreter]'); await a.click('#q-oui'); await a.click('[data-a=jeu][data-id=puissance4]');
+  await a.locator('text=Jouer au Puissance 4').waitFor();
+  await a.click('[data-a=lancer]'); await a.locator('.p4-face').waitFor(); await b.locator('.p4-face').waitFor();
+  if ((await a.locator('.phrase').innerText()) !== 'À toi de jouer') { await a.click('[data-a=arreter]'); await a.click('#q-oui'); await a.click('[data-a=lancer]'); await a.locator('.p4-face').waitFor(); }
+  await phrase(a, 'À toi de jouer'); await phrase(b, 'Au tour de Maëlle');
   const col = async (p, c) => { await phrase(p, 'À toi de jouer'); await p.click(`[data-col="${c}"]`); };
   for (const [p, c] of [[a, 3], [b, 3], [a, 2], [b, 4], [a, 4], [b, 2], [a, 3]]) await col(p, c);
   await phrase(b, 'À toi de jouer'); await photo(b, 'tel-4-partie'); await photo(tele, 'tele-3-partie');
@@ -53,7 +74,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.click('[data-a=jeu][data-id=morpion]'); await a.locator('text=Jouer au Morpion').waitFor(); await a.click('[data-a=lancer]');
   await a.locator('.creux').first().waitFor();
   const suite = [4, 0, 8, 2, 1]; let k = 0;
-  while (k < 5) for (const p of [a, c]) if (k < 5 && (await p.locator('.phrase').innerText()) === 'À toi de jouer') { await p.click(`[data-i="${suite[k++]}"]`); await p.locator('.phrase', { hasText: 'Au tour' }).waitFor(); }
+  while (k < 5) for (const p of [a, c]) if (k < 5 && await p.locator('.creux').count() && (await p.locator('.phrase').innerText()) === 'À toi de jouer') { await p.click(`[data-i="${suite[k++]}"]`); await p.locator('.phrase', { hasText: 'Au tour' }).waitFor(); }
   await photo(a, 'tel-7-morpion'); await photo(tele, 'tele-5-morpion');
 
   // Retour arrière, reprise, puis départ

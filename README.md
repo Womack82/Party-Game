@@ -1,4 +1,4 @@
-# Party Game — v1.0
+# Party Game — v1.1
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, avec ou sans télé, côte à côte ou à distance.
 Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
@@ -18,6 +18,7 @@ Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflar
 
 | Jeu | Joueurs |
 | --- | --- |
+| Corridor (Quoridor), plateau en 3D | 2 |
 | Puissance 4 | 2 |
 | Morpion | 2 |
 
@@ -41,7 +42,9 @@ src/worker.js        Cloudflare : crée les salons, relaie les connexions, sauve
 src/salon.js         un salon : personnes, file, partie, victoires
 src/jeux/            règles des jeux (le serveur vérifie chaque coup)
 public/js/app.js     écrans du téléphone et de la télé
+public/js/regles/    règles partagées entre le serveur et le téléphone (Corridor)
 public/js/jeux/      plateaux des jeux
+public/js/lib/       three.js, réduit à ce qui sert (voir outils/three-entree.js)
 public/style.css     toutes les couleurs sont des variables en haut du fichier
 outils/              fabrique les textures de bois et les icônes PNG
 ```

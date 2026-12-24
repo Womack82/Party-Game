@@ -7,7 +7,8 @@ export default {
   nom: 'Puissance 4',
   resume: 'Aligne quatre pions avant l’autre.',
   exemple: { cases: [...'..............', ...'...0...', ...'..110..', ...'.0101..', ...'.10010.'].map(x => (x === '.' ? null : Number(x))) },
-  coup: i => `colonne ${(i % COLS) + 1}`,
+  invitation: 'au Puissance 4',
+  dernier: ({ dernier: i, cases }) => (i === null ? null : { place: cases[i], texte: `colonne ${(i % COLS) + 1}` }),
 
   creer(el, jouer) {
     el.innerHTML = `<div class="p4"><div class="p4-pions"></div><div class="p4-face"></div>${jouer ? `<div class="p4-cols">${
