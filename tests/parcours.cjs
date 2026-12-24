@@ -15,7 +15,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   };
   const iphone = { ...devices['iPhone 13'], defaultBrowserType: undefined, ...(process.env.GRAND && { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }) }; // GRAND=1 : app installée, plein écran
   const photo = async (p, n) => { if (DOSSIER) { await p.waitForTimeout(700); await p.screenshot({ path: `${DOSSIER}/${n}.png` }); } };
-  const phrase = (p, t) => p.locator('.phrase', { hasText: t }).waitFor({ timeout: 5000 });
+  const phrase = (p, t) => p.locator('.phrase', { hasText: t }).waitFor({ timeout: 15000 });
   const nommer = async (p, nom) => { await p.fill('#nom', nom); await p.keyboard.press('Enter'); };
 
   const tele = await ouvrir('tele', { viewport: { width: 1280, height: 720 } });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Même dessin, plus petit : Android peut découper l'icône en rond. -->
+  <path fill="#ecc182" d="M0 0h512v512H0z"/>
+  <path fill="#141211" d="M0 256h512v256H0z"/>
+  <path fill="#141211" transform="translate(180 257) scale(1.66)" d="M-33 0V-9Q-33 -15 -26 -16Q-12 -30 -10 -52H-15Q-19 -52 -19 -56.5T-15 -61H-11A21.5 21.5 0 1 1 11 -61H15Q19 -61 19 -56.5T15 -52H10Q12 -30 26 -16Q33 -15 33 -9V0Z"/>
+  <path fill="#ecc182" transform="translate(332 255) rotate(180) scale(1.66)" d="M-33 0V-9Q-33 -15 -26 -16Q-12 -30 -10 -52H-15Q-19 -52 -19 -56.5T-15 -61H-11A21.5 21.5 0 1 1 11 -61H15Q19 -61 19 -56.5T15 -52H10Q12 -30 26 -16Q33 -15 33 -9V0Z"/>
+</svg>
