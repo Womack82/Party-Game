@@ -19,8 +19,9 @@
 ## Règles techniques
 
 - Règles nécessaires aussi sur le téléphone (cases possibles, coups interdits) : un seul fichier dans `public/js/regles/`, importé par le serveur. Le serveur revérifie toujours.
-- Nombre de personnes au choix : `formats: [2, 4]` dans `src/jeux/` ; le salon affiche deux boutons, avec 2 ou 4 pions dessinés au lieu de texte (demande d'Alex). À quatre à Corridor, les places tournent dans le sens des aiguilles d'une montre et chacun voit le plateau depuis son côté (`coteDe`).
+- Nombre de personnes au choix : `formats: [2, 4]` dans `src/jeux/` ; le salon affiche deux boutons, avec 2 ou 4 pions dessinés et leur texte (demande d'Alex). À quatre à Corridor, les places tournent dans le sens des aiguilles d'une montre et chacun voit le plateau depuis son côté (`coteDe`).
 - Plateaux 3D (Corridor, Qawale) : base commune dans `public/js/jeux/scene-3d.js`, qui ne redessine que si quelque chose bouge. Après un changement d'aspect, refaire les affiches : `node outils/affiches-3d.cjs`.
+- Quitter (demande d'Alex, 24/12/2026) : garder sa place et rejoindre depuis l'accueil, ou abandonner. À deux l'autre gagne ; à plus, les autres continuent (`abandonner(etat, place)` du jeu).
 - **Chaque coup se valide** (demande d'Alex, 24/12/2026) : le coup est montré à l'essai, puis « Valider » ou « Annuler ». Rien n'est envoyé au premier toucher. À faire dans tous les jeux.
 - Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
 - L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.
@@ -32,12 +33,12 @@
 - L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, en grand. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
 - Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
-- Corridor : les murs restants sont affichés devant la personne et se glissent sur le plateau (demande d'Alex). Pendant le geste, le mur se tient au-dessus du doigt pour rester visible.
+- Corridor : les murs restants (vrais murs 3D, même taille que sur le plateau) sont posés devant la personne et se glissent sur le plateau (demande d'Alex). Pendant le geste, le mur se tient au-dessus du doigt pour rester visible.
 - Qawale doit ressembler au vrai jeu (photo fournie par Alex) : plateau noir laqué aux emplacements cernés d'un filet clair, galets bordeaux et bois clair, galets neutres moutarde. Fond vert-gris de sentier, titres en Titan One. Règles : la pierre du dessous tombe en premier, pas de diagonale, pas de demi-tour immédiat, 2 pierres neutres par coin.
 - Puissance 4 et Morpion ont été retirés à la demande d'Alex (24/12/2026) : ne pas les remettre ni les proposer.
 - Icône choisie par Alex (24/12/2026) : « Face à face », deux pions tête-bêche noir et sable. Source : `public/icons/icon.svg` ; après une retouche, `node outils/icones.cjs` et augmenter `?v=` dans `index.html` et le manifeste.
 - **Boutons : couleur unie, jamais de texture bois** (demande d'Alex, 24/12/2026). Variables `--bouton` et `--bouton-encre` de chaque jeu. Le bois est réservé aux plateaux et aux pièces.
 - Jeux en bois : titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
-- Les deux camps se distinguent aussi par la forme, jamais par la couleur seule.
+- Les deux camps se distinguent aussi par la forme, jamais par la couleur seule. Exception voulue par Alex : à quatre à Corridor, les pions sont identiques, aux couleurs de la boîte (aubergine, bois pâle, violine, hêtre).
 - Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis, textes de remplissage.
 - Zones à toucher d'au moins 44 px, texte d'au moins 16 px, contraste 4.5:1, `prefers-reduced-motion` respecté.

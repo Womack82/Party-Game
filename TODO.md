@@ -1,10 +1,13 @@
 # À faire
 
+- [ ] Points et victoires en cours de partie (retirés du haut de page, à concevoir)
 - [ ] Prochains duels : bataille navale, dames…
 - [ ] Jeux de groupe : quiz, dessine et devine, bluff et imposteur
 
 # Fait
 
+- [x] v1.15 — Abandonner, garder sa place et rejoindre depuis l'accueil, ne plus attendre une personne absente ; victoires retirées du haut de la partie
+- [x] v1.15 — Corridor : vrais murs 3D devant soi ; à quatre, mêmes pions en quatre bruns ; « À deux / À quatre » avec les pions
 - [x] v1.14 — Corridor : les murs devant soi sont de biais, en relief
 - [x] v1.13 — Corridor : les murs restants sont devant soi, on les glisse sur le plateau
 - [x] v1.12 — Corridor : chaque déplacement se valide avant d'être joué

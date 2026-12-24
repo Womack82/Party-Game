@@ -75,7 +75,18 @@ export class Salon {
   // Combien de personnes jouent : le choix du salon si le jeu le permet
   get joueurs() { const j = JEUX[this.d.jeu]; return j.formats?.includes(this.d.format) ? this.d.format : j.joueurs; }
   get enCours() { return !!this.d.partie && !this.d.partie.resultat; }
-  joue(id) { return this.enCours && this.d.places.includes(id); }
+  joue(id) { const k = this.d.places.indexOf(id); return this.enCours && k >= 0 && !this.d.partie.sortis?.includes(k); }
+
+  // Quelqu'un sort de la partie. À plus de deux, les autres continuent ; à deux, l'autre gagne
+  // (sauf si on a seulement cessé d'attendre une personne absente : gagne = false).
+  sortir(id, gagne) {
+    const { partie, places, jeu } = this.d, place = places.indexOf(id);
+    partie.sortis = [...(partie.sortis || []), place];
+    const restent = places.map((_, k) => k).filter(k => !partie.sortis.includes(k));
+    if (restent.length > 1) JEUX[jeu].abandonner(partie.etat, place);
+    else if (gagne) this.terminer({ gagnant: restent[0], abandon: this.personne(id).nom });
+    else this.d.partie = null;
+  }
 
   action(moi, m) {
     const d = this.d;
@@ -90,7 +101,7 @@ export class Salon {
       case 'coup': {
         const place = d.places.indexOf(moi.id);
         // n : numéro du coup, pour ignorer un double envoi
-        if (!this.enCours || place < 0 || m.n !== d.partie.n) return false;
+        if (!this.joue(moi.id) || m.n !== d.partie.n) return false;
         const jeu = JEUX[d.jeu];
         if (!jeu.jouer(d.partie.etat, place, m)) return false;
         d.partie.n++;
@@ -98,9 +109,12 @@ export class Salon {
         if (r) this.terminer(r);
         return true;
       }
-      case 'arreter': // abandonner la partie en cours, sans gagnant
+      case 'abandonner':
         if (!this.joue(moi.id)) return false;
-        d.partie = null; return true;
+        this.sortir(moi.id, true); return true;
+      case 'sans': // ne plus attendre une personne absente
+        if (!this.joue(moi.id) || !this.joue(m.id) || this.connectee(m.id)) return false;
+        this.sortir(m.id, false); return true;
       case 'accueil': // retour au choix du jeu, une fois la partie finie
         if (this.enCours || !d.partie) return false;
         d.partie = null; return true;
@@ -109,13 +123,14 @@ export class Salon {
         this.retirer(m.id); return true;
       case 'quitter':
         for (const l of this.liens) if (l.id === moi.id) { l.id = null; l.fermer(); }
+        if (this.joue(moi.id)) this.sortir(moi.id, true);
         this.retirer(moi.id); return true;
     }
     return false;
   }
   retirer(id) {
     const d = this.d;
-    if (this.joue(id)) d.partie = null;
+    if (this.joue(id)) this.sortir(id, false);
     d.personnes = d.personnes.filter(p => p.id !== id);
     d.file = d.file.filter(x => x !== id);
   }
@@ -160,7 +175,7 @@ export class Salon {
       prochaines: this.prochaines(), requis: this.joueurs, formats: jeu.formats,
       tele: [...this.liens].some(l => l.tele),
       partie: d.partie && {
-        n: d.partie.n, resultat: d.partie.resultat,
+        n: d.partie.n, resultat: d.partie.resultat, sortis: d.partie.sortis || [],
         places: d.places.map(id => { const p = this.personne(id); return p ? id : null; }),
         ma: place < 0 ? null : place,
         etat: jeu.vue ? jeu.vue(d.partie.etat, place < 0 ? null : place) : d.partie.etat,

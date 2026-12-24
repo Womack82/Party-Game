@@ -66,10 +66,20 @@ export function refusMur(etat, place, { o, r, c }) {
   const set = index(etat.murs), [a, b] = o === 'h' ? [[r, c - 1], [r, c + 1]] : [[r - 1, c], [r + 1, c]];
   if (set.has(cle('h', r, c)) || set.has(cle('v', r, c)) || set.has(cle(o, ...a)) || set.has(cle(o, ...b))) return 'Un autre mur est déjà là.';
   set.add(cle(o, r, c));
-  if (!etat.pions.every((i, p) => atteint(set, i, coteDe(etat.pions.length, p)))) return 'Interdit : ce mur fermerait tout passage.';
+  if (!etat.pions.every((i, p) => i < 0 || atteint(set, i, coteDe(etat.pions.length, p)))) return 'Interdit : ce mur fermerait tout passage.';
   return null;
 }
 
+// Au tour de la prochaine personne encore en jeu qui peut faire quelque chose
+function suivant(etat, place) {
+  const nb = etat.pions.length, ordre = Array.from({ length: nb }, (_, k) => (place + k + 1) % nb).filter(p => etat.pions[p] >= 0);
+  etat.tour = ordre.find(p => peutJouer(etat, p)) ?? ordre[0];
+}
+// À quatre : le pion quitte le plateau (case -1), ses murs posés restent, les autres continuent
+export function abandonner(etat, place) {
+  etat.pions[place] = -1; etat.reste[place] = 0;
+  if (etat.tour === place) suivant(etat, place);
+}
 function peutJouer(etat, place) {
   if (deplacements(etat, place).length) return true;
   if (!etat.reste[place]) return false;
@@ -88,11 +98,10 @@ export function jouer(etat, place, { depl, mur }) {
     etat.dernier = { place, de: etat.pions[place], a: depl }; etat.pions[place] = depl;
   }
   // À quatre, un pion entouré qui n'a plus de mur passe son tour
-  const nb = etat.pions.length;
-  etat.tour = [1, 2, 3, 4].map(k => (place + k) % nb).find(p => peutJouer(etat, p)) ?? (place + 1) % nb;
+  suivant(etat, place);
   return true;
 }
 export function resultat({ pions }) {
-  const g = pions.findIndex((i, p) => arrive(coteDe(pions.length, p), i));
+  const g = pions.findIndex((i, p) => i >= 0 && arrive(coteDe(pions.length, p), i));
   return g < 0 ? null : { gagnant: g };
 }

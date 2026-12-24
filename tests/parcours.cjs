@@ -40,21 +40,22 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: nom }).evaluate(x => x.click()); await p.click('[data-o=valider]'); };
   const toucher = async (p, dx, dy) => { const q = await p.locator('.corridor canvas').boundingBox(); await p.touchscreen.tap(q.x + q.width * dx, q.y + q.height * dy); };
   // Avancer d'une case : à l'essai, annulé, puis validé
-  await toucher(a, .5, .72); await a.locator('[data-o=valider]').waitFor(); await photo(a, 'cor-1b-valider');
+  await toucher(a, .5, .616); await a.locator('[data-o=valider]').waitFor(); await photo(a, 'cor-1b-valider');
   await a.waitForTimeout(400); assert.ok((await b.locator('.phrase').innerText()).includes('Au tour de'), 'rien ne part avant de valider');
   await a.click('[data-o=annuler]'); await a.locator('text=Touche un point').waitFor();
-  await toucher(a, .5, .72); await a.click('[data-o=valider]'); await phrase(b, 'À toi de jouer');
+  await toucher(a, .5, .616); await a.click('[data-o=valider]'); await phrase(b, 'À toi de jouer');
   // Glisser un mur de la réserve juste devant le pion, le déplacer, puis le lâcher hors du plateau
   const doigt = await b.context().newCDPSession(b), geste = async (type, x, y) => doigt.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const glisser = async (x1, y1, x2, y2, pendant) => { await geste('touchStart', x1, y1); for (let k = 1; k <= 8; k++) await geste('touchMove', x1 + (x2 - x1) * k / 8, y1 + (y2 - y1) * k / 8); if (pendant) await pendant(); await geste('touchEnd'); };
-  assert.equal(await b.locator('.reserve i').count(), 10); await photo(b, 'cor-1c-reserve');
-  const res = await b.locator('.reserve').boundingBox(), pl = await b.locator('.corridor canvas').boundingBox(), depuis = [res.x + res.width / 2, res.y + res.height / 2];
-  await glisser(...depuis, pl.x + pl.width * .5, pl.y + pl.height * .76 + 56, async () => { assert.equal(await b.locator('.reserve i').count(), 9); await photo(b, 'cor-1d-glisse'); });
+  const reste = async () => Number(await b.locator('.corridor').getAttribute('data-reserve'));
+  assert.equal(await reste(), 10); await photo(b, 'cor-1c-reserve');
+  const pl = await b.locator('.corridor canvas').boundingBox(), depuis = [pl.x + pl.width / 2, pl.y + pl.height * .9];
+  await glisser(...depuis, pl.x + pl.width * .5, pl.y + pl.height * .66 + 56, async () => { assert.equal(await reste(), 9); await photo(b, 'cor-1d-glisse'); });
   await b.locator('[data-o=poser]:enabled').waitFor(); await photo(b, 'cor-1e-lache');
   await glisser(pl.x + pl.width * .3, pl.y + pl.height * .5, pl.x + pl.width * .3, pl.y + pl.height * .3); assert.ok(await b.locator('[data-o=poser]').isEnabled());
-  await b.click('[data-o=annuler]'); await b.locator('.reserve').waitFor();
-  await glisser(...depuis, depuis[0], depuis[1] + 90); assert.equal(await b.locator('[data-o=poser]').count(), 0); assert.equal(await b.locator('.reserve i').count(), 10);
-  await toucher(b, .5, .45); await b.locator('[data-o=poser]').waitFor();
+  await b.click('[data-o=annuler]'); await b.locator('text=glisse un mur').waitFor();
+  await glisser(...depuis, depuis[0], depuis[1] + 120); assert.equal(await b.locator('[data-o=poser]').count(), 0); assert.equal(await reste(), 10);
+  await toucher(b, .5, .4); await b.locator('[data-o=poser]').waitFor();
   await b.click('[data-o=tourner]'); await photo(b, 'cor-2-mur'); await b.click('[data-o=annuler]');
   await b.locator('.corridor').focus(); await b.keyboard.press('ArrowUp'); await b.keyboard.press('Enter');              // mur au centre
   await phrase(a, 'À toi de jouer'); await a.locator('.plaque', { hasText: '9 murs' }).waitFor();
@@ -63,7 +64,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.locator('.corridor').focus(); await a.keyboard.press('ArrowUp'); await a.keyboard.press('ArrowLeft'); await a.keyboard.press('ArrowUp'); await a.keyboard.press('Enter');
   await clavier(b, 'Vers la gauche'); await clavier(a, 'Vers la gauche'); await clavier(b, 'Vers le haut'); await a.evaluate(() => document.activeElement.blur()); await photo(tele, 'cor-4-tele'); await photo(a, 'cor-5-partie');
   // On arrête et on relance (l'autre commence) : une course sans mur jusqu'à la victoire de Maëlle
-  await a.click('[data-a=arreter]'); await a.click('#q-oui'); await a.locator('text=Jouer à Corridor').waitFor(); await a.click('[data-a=lancer]');
+  await a.click('[data-a=abandonner]'); await a.click('#q-oui'); await phrase(a, 'Tu abandonnes. Théo gagne.'); await phrase(b, 'Maëlle abandonne, tu gagnes !'); await photo(b, 'abandon'); await a.click('[data-a=lancer]'); await a.locator('[data-a=abandonner]').waitFor();
   await a.locator('.corridor canvas').waitFor({ timeout: 15000 }); await b.locator('.corridor canvas').waitFor({ timeout: 15000 });
   let cote = 0, faits = 0; // Théo quitte la colonne du milieu, puis va et vient à côté
   const ecarter = p => clavier(p, cote++ && cote % 2 ? 'Vers la droite' : 'Vers la gauche');
@@ -81,7 +82,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
 
   // Qui gagne reste : Inès remplace Théo et commence
   await b.click('[data-a=lancer]'); await phrase(c, 'À toi de jouer'); await b.locator('text=Tu regardes').waitFor();
-  await c.click('[data-a=arreter]'); await photo(c, 'tel-6-question'); await c.click('#q-oui');
+  await c.click('[data-a=abandonner]'); await photo(c, 'tel-6-question'); await c.click('#q-oui');
 
   assert.deepEqual(erreurs, []);
   console.log('Parcours Corridor réussi'); await nav.close();

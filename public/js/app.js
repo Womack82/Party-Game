@@ -4,7 +4,7 @@ import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.14'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.15'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -79,7 +79,7 @@ async function chercherDernier() {
   try {
     const r = await fetch(`/api/salons/${code}`);
     if (r.status === 404) return memoire.ecrire('dernier', null);
-    if (r.ok && S.ecran === 'accueil') { S.dernier = code; const el = $('#dernier'); if (el) el.innerHTML = htmlDernier(); }
+    if (r.ok && S.ecran === 'accueil') { S.dernier = code; S.dernierPartie = (await r.json()).partie; const el = $('#dernier'); if (el) el.innerHTML = htmlDernier(); }
   } catch {}
 }
 
@@ -181,28 +181,34 @@ async function garderEcran() {
 // ------------------------------------------------------------------ morceaux d'écran
 const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
-const htmlDernier = () => (S.dernier ? `<button class="btn contour large" data-a="revenir">Revenir dans le salon ${S.dernier}</button>` : '');
+const htmlDernier = () => (S.dernier ? `<button class="btn ${S.dernierPartie ? 'clair' : 'contour'} large" data-a="revenir">${S.dernierPartie ? 'Rejoindre la partie en cours' : 'Revenir dans le salon'} ${S.dernierPartie ? `(${S.dernier})` : S.dernier}</button>` : '');
 const imageBoite = j => `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData(lienSalon()); q.make(); return `<div class="qr" role="img" aria-label="QR code pour entrer dans le salon ${S.code}">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const champCode = texte => `<form class="code-form" data-f="code"><label for="code">${texte}</label>
   <div><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></div></form>`;
 
+// Dans cette partie, encore en jeu ?
+const enJeu = () => { const p = S.vue?.partie; return !!p && !p.resultat && p.ma !== null && !p.sortis.includes(p.ma); };
+const enAttente = () => { const p = S.vue.partie; return p.places.find((x, i) => !p.sortis.includes(i) && !S.vue.personnes.find(y => y.id === x)?.la); };
+const aDeux = () => S.vue.partie.places.length - S.vue.partie.sortis.length === 2;
 function phrase() {
   const { partie: p, jeu: id } = S.vue;
   if (!p) return `${jeu(id).nom} est sur la table.`;
   if (p.resultat) {
     const g = p.resultat.gagnant;
     if (g === null) return 'Match nul.';
+    const { abandon } = p.resultat;
+    if (abandon) return g === p.ma ? `${abandon} abandonne, tu gagnes !` : p.sortis.includes(p.ma) ? `Tu abandonnes. ${nomDe(p.places[g])} gagne.` : `${abandon} abandonne, ${nomDe(p.places[g])} gagne !`;
     return g === p.ma ? 'Tu as gagné !' : `${nomDe(p.places[g])} gagne !`;
   }
-  const absent = p.places.find(x => !S.vue.personnes.find(y => y.id === x)?.la);
+  const absent = enAttente();
   if (absent) return `On attend le retour de ${nomDe(absent)}.`;
   return p.etat.tour === p.ma ? 'À toi de jouer' : `Au tour de ${nomDe(p.places[p.etat.tour])}`;
 }
 const plaque = i => {
   const p = S.vue.partie, q = S.vue.personnes.find(x => x.id === p.places[i]);
-  const actif = p.resultat ? p.resultat.gagnant === i : p.etat.tour === i;
-  return `<li class="plaque${actif ? ' active' : ''}${q?.la ? '' : ' absente'}"><i class="jeton j${i}"></i><span class="plaque-nom">${h(q?.nom ?? 'Parti')}${jeu(S.vue.jeu).detail ? `<small>${jeu(S.vue.jeu).detail(p.etat, i)}</small>` : ''}</span><b title="Victoires">${q?.victoires ?? 0}</b></li>`;
+  const sortie = p.sortis.includes(i), actif = p.resultat ? p.resultat.gagnant === i : p.etat.tour === i;
+  return `<li class="plaque${actif ? ' active' : ''}${q?.la ? '' : ' absente'}${sortie ? ' sortie' : ''}"><i class="jeton j${i}"></i><span class="plaque-nom">${h(q?.nom ?? 'Parti')}${sortie ? '<small>Abandon</small>' : jeu(S.vue.jeu).detail ? `<small>${jeu(S.vue.jeu).detail(p.etat, i)}</small>` : ''}</span></li>`;
 };
 
 // ------------------------------------------------------------------ écrans
@@ -245,7 +251,7 @@ function htmlPersonnes(avecRetrait) {
 }
 const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre'];
 const attente = v => { const n = v.requis - v.prochaines.length; return n > 1 ? `En attente de ${NOMBRES[n]} autres personnes` : 'En attente d’une autre personne'; };
-const htmlFormats = v => (v.formats ? `<div class="formats" role="group" aria-label="Nombre de personnes">${v.formats.map(n => `<button data-a="format" data-id="${n}" aria-pressed="${n === v.requis}" aria-label="À ${NOMBRES[n]}">${Array.from({ length: n }, (_, k) => `<i class="jeton j${k}"></i>`).join('')}</button>`).join('')}</div>` : '');
+const htmlFormats = v => (v.formats ? `<div class="formats" role="group" aria-label="Nombre de personnes">${v.formats.map(n => `<button data-a="format" data-id="${n}" aria-pressed="${n === v.requis}" class="${n === 4 ? 'quatre' : ''}"><span>${Array.from({ length: n }, (_, k) => `<i class="jeton j${k}"></i>`).join('')}</span>À ${NOMBRES[n]}</button>`).join('')}</div>` : '');
 function table() { // le salon, avant la partie
   const v = S.vue, pret = v.prochaines.length >= v.requis;
   return `<main class="page salon">${entete()}
@@ -265,6 +271,7 @@ function majPartie() {
   const v = S.vue, p = v.partie;
   // À quatre, ma plaque en premier, puis les autres dans l'ordre des tours
   const nb = p.places.length, debut = nb > 2 ? p.ma ?? 0 : 0;
+  $('.plaques').classList.toggle('quatre', nb === 4);
   $('.plaques').innerHTML = p.places.map((_, k) => plaque((debut + k) % nb)).join('');
   const ph = $('.phrase'); ph.textContent = phrase();
   ph.classList.toggle('a-moi', !p.resultat && p.ma === p.etat.tour);
@@ -274,7 +281,7 @@ function majPartie() {
   const pret = v.prochaines.length >= v.requis;
   const html = p.resultat
     ? `<button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${!pret ? attente(v) : v.prochaines.every(x => p.places.includes(x)) ? 'Rejouer' : `Suite : ${h(liste(v.prochaines.map(nomDe)))}`}</button><button class="btn contour large" data-a="accueil">Changer de jeu</button>`
-    : p.ma === null ? `<p>Tu regardes. ${v.prochaines.length ? 'Qui gagne reste, puis la file avance.' : ''}</p>` : '<button class="lien" data-a="arreter">Arrêter la partie</button>';
+    : !enJeu() ? `<p>Tu regardes. ${v.prochaines.length ? 'Qui gagne reste, puis la file avance.' : ''}</p>` : enAttente() ? `<button class="btn contour large" data-a="sans" data-id="${enAttente()}">Ne plus attendre ${h(nomDe(enAttente()))}</button>` : '<button class="lien" data-a="abandonner">Abandonner la partie</button>';
   if (bas.dataset.html !== html) { bas.innerHTML = html; bas.dataset.html = html; }
 }
 function tele() {
@@ -322,11 +329,12 @@ function rendre() {
 }
 
 // ------------------------------------------------------------------ gestes
-function demander(titre, texte, oui) {
+function demander(titre, texte, oui, garder = false) { // renvoie « oui », « garder » ou une chaîne vide
+  $('#q-garder').hidden = !garder;
   const d = $('#question');
   $('#q-titre').textContent = titre; $('#q-texte').textContent = texte; $('#q-oui').textContent = oui;
   d.returnValue = ''; d.showModal();
-  return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'oui'), { once: true }));
+  return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'non' ? '' : d.returnValue), { once: true }));
 }
 const gestes = {
   ouvrir(b) {
@@ -350,10 +358,17 @@ const gestes = {
   lancer() { envoyer({ t: 'lancer' }); },
   accueil() { envoyer({ t: 'accueil' }); },
   retirer(b) { envoyer({ t: 'retirer', id: b.dataset.id }); },
-  async arreter() { if (await demander('Arrêter la partie ?', 'Elle ne comptera pour personne. Vous restez dans le salon.', 'Arrêter la partie')) envoyer({ t: 'arreter' }); },
+  async abandonner() { if (await demander('Abandonner la partie ?', aDeux() ? 'L’autre personne gagne. Vous restez dans le salon.' : 'Ton pion quitte le plateau et les autres continuent.', 'Abandonner')) envoyer({ t: 'abandonner' }); },
+  async sans(b) {
+    const { id } = b.dataset, nom = nomDe(id);
+    if (await demander(`Ne plus attendre ${nom} ?`, aDeux() ? 'La partie s’arrête, sans gagnant.' : 'Son pion quitte le plateau et vous continuez.', 'Ne plus attendre')) envoyer({ t: 'sans', id });
+  },
   async sortir() {
-    const p = S.vue?.partie;
-    if (p && !p.resultat && p.ma !== null && !(await demander('Quitter le salon ?', 'La partie en cours s’arrêtera pour tout le monde.', 'Quitter le salon'))) return;
+    if (enJeu()) {
+      const choix = await demander('Quitter la partie ?', `Garde ta place pour la reprendre depuis l’accueil. Ou abandonne : ${aDeux() ? 'l’autre personne gagne' : 'les autres continuent sans toi'}.`, 'Abandonner et quitter', true);
+      if (!choix) return;
+      if (choix === 'garder') return aller('/');
+    }
     envoyer({ t: 'quitter' }); garderJeton('s' + S.code, null); memoire.ecrire('dernier', null);
     aller('/');
   },

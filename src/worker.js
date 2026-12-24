@@ -20,7 +20,8 @@ export default {
     }
     const m = pathname.match(/^\/api\/salons\/(\d{4})(\/ws)?$/);
     if (m && m[2]) return salon(m[1]).fetch(request);
-    if (m) return (await salon(m[1]).existe()) ? json({ code: m[1] }) : json({ erreur: 'Aucun salon avec ce code.' }, 404);
+    const etat = m && await salon(m[1]).etat();
+    if (m) return etat ? json({ code: m[1], ...etat }) : json({ erreur: 'Aucun salon avec ce code.' }, 404);
     return json({ erreur: 'Introuvable' }, 404);
   },
 };
@@ -58,7 +59,7 @@ export class SalonObjet extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + DUREE);
     return true;
   }
-  existe() { return !!this.salon; }
+  etat() { return this.salon ? { partie: this.salon.enCours } : null; }
 
   async fetch(request) {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket attendu', { status: 426 });

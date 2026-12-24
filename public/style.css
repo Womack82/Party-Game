@@ -11,7 +11,7 @@
   --noyer: #4a2a1a; --noyer-nuit: #1d0f08; --noyer-clair: #8a5a3a;
   --erable: #ecca92; --erable-clair: #fbe6bd; --erable-ombre: #a3763f;
   --rouge: #b3241c; --rouge-clair: #ee7360; --rouge-ombre: #6e0f0c;
-  --bleu: #5b9dff; --vert: #6db04a;
+  --aubergine: #4b2c4a; --pale: #ffeeff; --violine: #a8458c; --hetre: #e79a68;
   --bouton: #ecc182; --bouton-encre: #2b160c;
   --blanc: #fff; --qr: #17120e;
   --ombre: rgba(6, 14, 10, .45); --ombre-forte: rgba(6, 8, 6, .7); --reflet: rgba(255, 240, 210, .28); --voile: rgba(6, 18, 14, .72);
@@ -102,7 +102,7 @@ section > h2 { margin-bottom: .75rem; }
 .rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; white-space: nowrap; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: min(6.4rem, 26vw); padding-inline: .7rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
 body[data-jeu=""] #app .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] #app .contour { border-color: var(--texte); }
 .formats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; margin: .4rem 0 .6rem; }
-.formats button { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.25rem; border: 2px solid transparent; border-radius: .6rem; background: var(--feutre-bas); } .formats .jeton { opacity: .75; }
+.formats button { display: grid; justify-items: center; align-content: center; gap: .3rem; min-height: 4.75rem; font-weight: 700; border: 2px solid transparent; border-radius: .6rem; background: var(--feutre-bas); } .formats button > span { display: flex; gap: .55rem; } .formats .jeton { opacity: .75; }
 .formats [aria-pressed=true] { border: 3px solid var(--texte); background: var(--feutre-haut); } .formats [aria-pressed=true] .jeton { opacity: 1; }
 
 /* Dans le salon : les mêmes affiches, en petit, pour changer de jeu */
@@ -146,7 +146,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 #regles h3 { font: 700 1.1875rem/1.2 var(--corps); } #regles p { margin: .3rem 0 0; line-height: 1.45; } #regles section { display: block; padding-bottom: 1.3rem; } #regles h3 { margin: 0; } #regles svg { display: block; width: auto; height: 7.25rem; max-width: 100%; margin-top: .8rem; }
 #regles form { padding: .9rem 1.25rem 1.1rem; box-shadow: 0 -1px 0 var(--voile); }
 /* Dessins des règles */
-.d-plateau { fill: #4a1712; } .d-case { fill: #7d2f22; } .d-pion0 { fill: #e0281f; stroke: #fbe6bd; stroke-width: 1; } .d-pion1 { fill: #f3d9a6; } .d-pion2 { fill: #5b9dff; } .d-pion3 { fill: #6db04a; } .d-point { fill: #ffd257; } .d-mur { fill: #f3d9a6; }
+.d-plateau { fill: #4a1712; } .d-case { fill: #7d2f22; } .d-pion0 { fill: #e0281f; stroke: #fbe6bd; stroke-width: 1; } .d-pion1 { fill: #f3d9a6; } .d-pion4, .d-pion5, .d-pion6, .d-pion7 { fill: #2f1a2c; stroke: #fbe6bd; stroke-width: 1; } .d-pion5 { fill: #f3dcc8; } .d-pion6 { fill: #86357a; } .d-pion7 { fill: #d68f58; } .d-point { fill: #ffd257; } .d-mur { fill: #f3d9a6; }
 .d-fleche { fill: none; stroke: #ffd257; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-jeu=qawale] .d-plateau { fill: #1d1a19; } [data-jeu=qawale] .d-fleche { stroke: #1d1a19; stroke-width: 2; } .d-creux { fill: #453f3b; stroke: #b58a5c; stroke-width: .8; } .d-galet0 { fill: #9b2a2a; } .d-galet1 { fill: #f3dcb8; } .d-galet2 { fill: #d09a2c; }
 #regles :is(.d-galet0, .d-galet1, .d-galet2) { stroke: #1d1a19; stroke-width: .7; }
@@ -157,9 +157,9 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .plaque { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .55rem .7rem; border-radius: .7rem; background: var(--feutre-bas); color: var(--texte-doux); font-weight: 600; transition: background .3s, color .3s; }
 @media (max-width: 370px) { .barre h1 { font-size: 1.15rem; } .plaque { gap: .4rem; padding: .5rem; } .plaque .jeton { transform: scale(.8); margin: 0 -.2rem; } .plaque-nom small { letter-spacing: -.02em; } }
 .plaque.active { color: var(--texte); background: var(--feutre-haut); box-shadow: inset 0 0 0 2px var(--erable); }
-.plaque.absente .jeton { opacity: .4; }
-.plaque-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .plaque b { font: 400 1.4rem/1 var(--titre); }
-.phrase { min-height: 1.1em; text-align: center; font: 400 1.75rem/1.1 var(--titre); overflow-wrap: anywhere; } .phrase.a-moi { color: var(--erable); }
+.plaque.absente .jeton { opacity: .4; } .plaque.sortie { opacity: .55; }
+.plaque-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phrase { min-height: 1.1em; text-wrap: balance; text-align: center; font: 400 1.75rem/1.1 var(--titre); overflow-wrap: anywhere; } .phrase.a-moi { color: var(--erable); }
 
 .j0 { background-image: url(/img/rouge.webp); background-color: var(--rouge); --clair: var(--rouge-clair); --fonce: var(--rouge-ombre); }
 .j1 { background-image: url(/img/erable.webp); background-color: var(--erable); --clair: var(--erable-clair); --fonce: var(--erable-ombre); }
@@ -171,15 +171,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .plateau-3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; touch-action: pan-y; } .plateau-3d canvas.jouable { touch-action: none; cursor: pointer; }
 .charge-3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--texte-doux); }
 .outils-3d { min-height: 5.6rem; display: grid; align-content: start; gap: .6rem; text-align: center; color: var(--texte-doux); } .outils-3d div { display: flex; gap: .5rem; }
-.outils-3d .reserve { display: flex; justify-content: center; align-items: center; gap: min(.95rem, 3.4vw); width: 100%; min-height: 3.5rem; padding: 0 .75rem; border: 0; border-radius: .7rem; background: var(--feutre-bas); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-.reserve i, .mur-volant { background: url(/img/erable.webp) 30% 40%/160px var(--erable); box-shadow: inset 0 0 0 1px var(--reflet), 0 2px 4px var(--ombre-forte); border-radius: 2px; }
-/* Planchettes de biais : la face, la tranche dans l'ombre (::after) et le dessus éclairé (::before) */
-.reserve i { position: relative; width: .62rem; height: 2.2rem; margin-top: .3rem; border-radius: 0; box-shadow: -.35rem .3rem .4rem -.1rem var(--ombre-forte); transform: rotate(11deg); pointer-events: none; transition: opacity .2s; }
-.reserve i::before, .reserve i::after { content: ""; position: absolute; background: inherit; }
-.reserve i::after { left: 100%; top: 0; width: .34rem; height: 100%; transform: skewY(-40deg); transform-origin: 0 0; filter: brightness(.62); }
-.reserve i::before { left: 0; bottom: 100%; width: 100%; height: .285rem; transform: skewX(-50deg); transform-origin: 0 100%; filter: brightness(1.18); } .reserve:disabled { cursor: default; } .reserve:disabled i { opacity: .55; }
-.mur-volant { position: fixed; z-index: 5; height: .8rem; transform: translate(-50%, -50%); pointer-events: none; }
-.outils-3d .commandes { display: grid; gap: .6rem; } .outils-3d .commandes div { display: flex; gap: .5rem; }
+body .plateau-3d.avec-reserve { aspect-ratio: 1 / 1.03; }
 .outils-3d .btn { flex: 1 1 auto; padding-inline: .7rem; font-size: 1.0625rem; white-space: nowrap; }
 .clavier-3d { display: flex; flex-wrap: wrap; gap: .5rem; } .clavier-3d:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .clavier-3d button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .6rem; background: var(--erable); color: var(--encre); }
@@ -187,9 +179,10 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 body .partie .plateau { margin-inline: -.6rem; width: auto; } body .partie .outils-3d { margin-inline: .6rem; }
 .tele-partie .plateau-3d { aspect-ratio: auto; height: 90vh; } body .tele-partie .plateau { width: 64vw; } body .tele-partie { gap: 2vw; padding-left: 2vw; }
 [data-jeu=corridor] .jeton { width: 1.35rem; height: 1.9rem; background-size: 220px; clip-path: path("M10.8 0a6.300 6.300 0 014 11.200c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200A6.300 6.300 0 0110.800 0z"); }
-.j2, .j3 { background: url(/img/erable.webp) var(--bleu); background-blend-mode: multiply; } .j3 { background-color: var(--vert); }
-[data-jeu=corridor] .j2 { clip-path: path("M10.800 0L17.200 11.200H14.800c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200H4.400z"); }
-[data-jeu=corridor] .j3 { clip-path: path("M5 4H16.600a3.600 3.600 0 010 7.200H14.800c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200H5a3.600 3.600 0 010-7.200z"); }
+/* À quatre : même pion, quatre bruns, cernés d'un filet clair pour ressortir sur le vert */
+.quatre .jeton { background: none; clip-path: none; filter: drop-shadow(0 0 .6px var(--erable-clair)) drop-shadow(0 0 .6px var(--erable-clair)); }
+.quatre .jeton::before { content: ""; display: block; width: 100%; height: 100%; background: url(/img/erable.webp) 0 0/220px var(--teinte); background-blend-mode: multiply; clip-path: path("M10.8 0a6.300 6.300 0 014 11.200c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200A6.300 6.300 0 0110.800 0z"); }
+.quatre .j0 { --teinte: var(--aubergine); } .quatre .j1 { --teinte: var(--pale); } .quatre .j2 { --teinte: var(--violine); } .quatre .j3 { --teinte: var(--hetre); }
 .tele-partie [data-jeu=corridor] .jeton, body[data-jeu=corridor] .tele-partie .jeton { width: 1.35rem; height: 1.9rem; transform: scale(1.8); margin: 0 1vh; }
 
 body[data-jeu=qawale] .plateau-3d { aspect-ratio: 1 / .98; } body[data-jeu=qawale] dialog { background: var(--feutre-haut); } body[data-jeu=qawale] dialog::backdrop { background: rgba(29, 26, 25, .6); }
@@ -215,7 +208,7 @@ body[data-jeu=qawale] .plateau-3d { aspect-ratio: 1 / .98; } body[data-jeu=qawal
 .tele-partie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5vw; align-items: center; }
 .tele-partie .plateau { width: min(96vh, 58vw); }
 .tele-partie aside { display: flex; flex-direction: column; gap: 4vh; min-height: 82vh; } .tele-partie .plaques { grid-template-columns: 1fr; gap: 2vh; }
-.tele-partie .plaque { gap: 2vh; padding: 2vh 2.4vh; border-radius: 2vh; font-size: 4.2vh; } .tele-partie .jeton { width: 6vh; height: 6vh; } .tele-partie .plaque b { font-size: 6vh; }
+.tele-partie .plaque { gap: 2vh; padding: 2vh 2.4vh; border-radius: 2vh; font-size: 4.2vh; } .tele-partie .jeton { width: 6vh; height: 6vh; }
 .tele-partie .phrase { font-size: 6vh; text-align: left; }
 .tele-rappel { display: flex; align-items: center; gap: 2.4vh; margin-top: auto; } .tele-rappel .qr { width: 17vh; padding: 1.2vh; } .tele-rappel p { font-size: 2.8vh; } .tele-rappel strong { font: 400 6vh/1 var(--titre); }
 /* Télé ouverte sur un écran étroit (téléphone, tablette debout) */

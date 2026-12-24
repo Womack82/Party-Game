@@ -16,11 +16,11 @@ export default {
   creer(el, jouer, { ma, tele, nb }) {
     // Le haut et la droite de l'écran, en rangées et colonnes, vus de mon côté
     const [hr, hc] = [[-1, 0], [0, 1], [1, 0], [0, -1]][coteDe(nb, ma ?? 0)], [dr, dc] = [hc, -hr], enTravers = hr ? 'h' : 'v';
-    el.innerHTML = `<div class="corridor plateau-3d"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="charge-3d">On sort le plateau…</p></div>${jouer ? '<div class="outils-3d"><button class="reserve"></button><div class="commandes"></div></div><div class="clavier-3d"></div>' : ''}`;
-    const boite = el.querySelector('.corridor'), outils = el.querySelector('.outils-3d'), reserve = el.querySelector('.reserve'), commandes = el.querySelector('.commandes'), clavier = el.querySelector('.clavier-3d');
+    el.innerHTML = `<div class="corridor plateau-3d${jouer ? ' avec-reserve' : ''}"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="charge-3d">On sort le plateau…</p></div>${jouer ? '<div class="outils-3d"></div><div class="clavier-3d"></div>' : ''}`;
+    const boite = el.querySelector('.corridor'), outils = el.querySelector('.outils-3d'), clavier = el.querySelector('.clavier-3d');
     let scene = null, ferme = false, attente = null, partie = null, actif = false, mur = null, vise = null, pret = false, sauts = [], porte = false; // porte : un mur est sous le doigt
 
-    import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0, nb })).then(s => {
+    import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0, nb, avecReserve: !!jouer })).then(s => {
       if (ferme) return s.fermer();
       scene = s; boite.querySelector('p').remove();
       if (jouer) toucher();
@@ -39,12 +39,8 @@ export default {
         ? `<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn contour" data-o="tourner">Tourner</button><button class="btn clair" data-o="poser" ${refus ? 'disabled' : ''}>Valider</button></div><p role="status">${refus || 'Glisse le doigt pour le déplacer.'}</p>`
         : vise !== null ? '<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn clair" data-o="valider">Valider</button></div><p role="status">Le coup te convient ?</p>'
         : `<p>Touche un point pour avancer${partie.etat.reste[ma] ? ' ou glisse un mur sur le plateau' : ''}.</p>`;
-      if (commandes.dataset.html !== html) { commandes.innerHTML = html; commandes.dataset.html = html; }
-      // Mes murs, devant moi. Ils laissent la place aux boutons pendant qu'on prépare un coup.
-      const n = partie.etat.reste[ma] - (porte ? 1 : 0), enCoup = !porte && (mur || vise !== null);
-      reserve.hidden = !!enCoup || !!partie.resultat; commandes.hidden = porte; reserve.disabled = !actif || !partie.etat.reste[ma];
-      if (reserve.childElementCount !== n) reserve.innerHTML = '<i></i>'.repeat(n);
-      reserve.setAttribute('aria-label', `Poser un mur. Il t’en reste ${n}.`);
+      if (outils.dataset.html !== html) { outils.innerHTML = html; outils.dataset.html = html; }
+      const n = partie.etat.reste[ma] - (mur || porte ? 1 : 0); scene?.reserve(n); boite.dataset.reserve = n;
     }
     function choisir(m) { if (m && vise !== null) viser(null); mur = m; scene.montrer(actif && !m ? sauts.filter(x => x !== vise) : []); dessinerOutils(); }
     // Le pion avance à l'essai ; rien n'est envoyé avant « Valider »
@@ -70,50 +66,35 @@ export default {
       const gr = Math.round(r), gc = Math.round(c), vertical = Math.abs(c - gc) < Math.abs(r - gr);
       return vertical ? { o: 'v', r: borne(Math.round(r) - 1, 0, N - 2), c: borne(gc - 1, 0, N - 2) } : { o: 'h', r: borne(gr - 1, 0, N - 2), c: borne(Math.round(c) - 1, 0, N - 2) };
     }
+    const leve = e => (e.pointerType === 'mouse' ? 0 : 56);
     // Le mur se tient au-dessus du doigt, pour qu'on voie où il va. Renvoie null hors du plateau.
     function murPorte(e) {
-      const p = scene.viser({ clientX: e.clientX, clientY: e.clientY - (e.pointerType === 'mouse' ? 0 : 56) });
+      const p = scene.viser({ clientX: e.clientX, clientY: e.clientY - leve(e) });
       if (!p || Math.min(p.r, p.c) < -.6 || Math.max(p.r, p.c) > N + .6) return null;
       return { o: mur?.o ?? enTravers, r: borne(Math.round(p.r) - 1, 0, N - 2), c: borne(Math.round(p.c) - 1, 0, N - 2) };
     }
     const pareil = (a, b) => a === b || (a && b && a.o === b.o && a.r === b.r && a.c === b.c);
-    // Prendre un mur dans la réserve et le glisser sur le plateau
-    function glisserReserve() {
-      let depart = null, volant = null, glisse = false;
-      const finir = () => { volant?.remove(); volant = null; depart = null; porte = false; };
-      reserve.addEventListener('pointerdown', e => { if (e.isPrimary && !reserve.disabled) { depart = e; glisse = false; reserve.setPointerCapture(e.pointerId); } });
-      reserve.addEventListener('pointermove', e => {
-        if (!depart) return;
-        if (!actif) { finir(); return dessinerOutils(); }
-        if (!glisse && Math.hypot(e.clientX - depart.clientX, e.clientY - depart.clientY) < 8) return;
-        if (!glisse) { glisse = porte = true; volant = document.createElement('i'); volant.className = 'mur-volant'; document.body.append(volant); dessinerOutils(); }
-        const m = murPorte(e);
-        volant.hidden = !!m; volant.style.width = `${scene.toile.clientWidth * .18}px`; volant.style.left = `${e.clientX}px`; volant.style.top = `${e.clientY - (e.pointerType === 'mouse' ? 0 : 56)}px`;
-        if (!pareil(m, mur)) choisir(m);
-      });
-      reserve.addEventListener('pointerup', () => { if (glisse && mur) son.toc(.12, 1, .8); finir(); dessinerOutils(); });
-      reserve.addEventListener('pointercancel', () => { const g = glisse; finir(); if (g) choisir(null); else dessinerOutils(); });
-      // Simple toucher, ou clavier : le mur arrive au centre
-      reserve.addEventListener('click', () => { if (glisse) { glisse = false; return; } if (actif && scene) { choisir({ o: enTravers, r: 4, c: 4 }); boite.focus({ preventScroll: true }); } });
-    }
     function toucher() {
       let debut = null;
-      glisserReserve();
       const t = scene.toile;
-      t.addEventListener('pointerdown', e => { if (actif && e.isPrimary) { debut = { x: e.clientX, y: e.clientY, glisse: false, p: { ...scene.viser(e) }, mur }; t.setPointerCapture(e.pointerId); } });
+      t.addEventListener('pointerdown', e => { if (actif && e.isPrimary) { const reserve = partie.etat.reste[ma] > 0 && scene.dansReserve(e); debut = { x: e.clientX, y: e.clientY, glisse: false, p: { ...scene.viser(e) }, reserve, mur: reserve ? null : mur }; t.setPointerCapture(e.pointerId); } });
       t.addEventListener('pointermove', e => {
         if (!debut || !actif) return;
         if (!debut.glisse && Math.hypot(e.clientX - debut.x, e.clientY - debut.y) < 10) return;
-        debut.glisse = true;
         if (!partie.etat.reste[ma]) return;
+        if (!debut.glisse && debut.reserve) { porte = true; choisir(null); }
+        debut.glisse = true;
         // Un mur déjà là suit le mouvement du doigt, où qu'on touche ; sinon il apparaît au-dessus du doigt
         const p = debut.mur && scene.viser(e), d = debut.mur;
         const m = p ? { o: d.o, r: borne(d.r + Math.round(p.r - debut.p.r), 0, N - 2), c: borne(d.c + Math.round(p.c - debut.p.c), 0, N - 2) } : murPorte(e);
-        if (m && !pareil(m, mur)) choisir(m);
+        if (m ? !pareil(m, mur) : debut.reserve && mur) choisir(m);
+        if (!m && debut.reserve) scene.porter({ clientX: e.clientX, clientY: e.clientY - leve(e) }, enTravers);
       });
-      t.addEventListener('pointercancel', () => { debut = null; });
+      t.addEventListener('pointercancel', () => { const d = debut; debut = null; porte = false; if (d?.reserve && d.glisse) choisir(null); });
       t.addEventListener('pointerup', e => {
-        const d = debut; debut = null; if (!d || d.glisse || !actif) return;
+        const d = debut; debut = null; porte = false; if (!d || !actif) return;
+        if (d.glisse) { if (d.reserve) { if (mur) son.toc(.12, 1, .8); choisir(mur); } return; } // lâché hors du plateau, le mur revient
+        if (d.reserve) return choisir({ o: enTravers, r: 4, c: 4 }); // simple toucher : le mur arrive au centre
         const p = scene.viser(e); if (!p || p.r < -.5 || p.c < -.5 || p.r > N + .5 || p.c > N + .5) return;
         const r = Math.floor(p.r), c = Math.floor(p.c), i = r * N + c, bord = Math.max(Math.abs(p.r - r - .5), Math.abs(p.c - c - .5));
         if (!mur && (sauts.includes(i) || (vise !== null && i === partie.etat.pions[ma])) && bord < .37) return viser(i);

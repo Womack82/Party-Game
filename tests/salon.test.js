@@ -76,13 +76,13 @@ test('les jetons ne sont jamais envoyés aux autres', () => {
   assert.ok(!JSON.stringify(b.recu).includes(jeton));
 });
 
-test('départs : quitter arrête la partie, on ne peut retirer que les absents', () => {
+test('départs : quitter en pleine partie fait gagner l’autre, on ne peut retirer que les absents', () => {
   const s = nouveau(); const a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C');
   a.dire({ t: 'lancer' });
-  assert.equal(c.dire({ t: 'arreter' }), false, 'on n’arrête pas la partie des autres');
+  assert.equal(c.dire({ t: 'abandonner' }), false, 'on n’arrête pas la partie des autres');
   assert.equal(a.dire({ t: 'retirer', id: b.id }), false);
   b.dire({ t: 'quitter' });
-  assert.ok(b.ferme); assert.equal(a.vue().partie, null); assert.equal(a.vue().personnes.length, 2);
+  assert.ok(b.ferme); assert.deepEqual(a.vue().partie.resultat, { gagnant: 0, abandon: 'B' }); assert.equal(a.vue().personnes.length, 2);
   s.retirerLien(c);
   assert.equal(a.dire({ t: 'lancer' }), false, 'il faut deux personnes connectées');
   assert.ok(a.dire({ t: 'retirer', id: c.id }));
@@ -124,7 +124,30 @@ test('Corridor à quatre : choix du nombre, quatre places, qui gagne reste', () 
   assert.equal(places[0], a.id); assert.ok(places.includes(l[4].id)); assert.ok(!places.includes(l[3].id));
   assert.equal(places[etat.tour], l[4].id, 'la nouvelle personne commence');
   // Qawale reste à deux, et le choix est retrouvé au retour
-  a.dire({ t: 'arreter' }); a.dire({ t: 'jeu', jeu: 'qawale' }); assert.equal(a.vue().requis, 2);
+  for (const x of l) x.dire({ t: 'abandonner' }); a.dire({ t: 'jeu', jeu: 'qawale' }); assert.equal(a.vue().requis, 2);
   assert.equal(a.dire({ t: 'format', nb: 4 }), false);
   a.dire({ t: 'jeu', jeu: 'corridor' }); assert.equal(a.vue().requis, 4);
+});
+
+test('abandonner : à deux l’autre gagne, à quatre les autres continuent', () => {
+  const s = nouveau(), a = entrer(s, 'A'), b = entrer(s, 'B'); a.dire({ t: 'lancer' }); pas(a);
+  assert.ok(a.dire({ t: 'abandonner' })); assert.equal(a.dire({ t: 'abandonner' }), false);
+  assert.deepEqual(b.vue().partie.resultat, { gagnant: 1, abandon: 'A' }); assert.equal(s.personne(b.id).victoires, 1);
+  assert.ok(b.dire({ t: 'lancer' })); assert.deepEqual(b.vue().partie.sortis, []);
+
+  const q = nouveau({ format: 4 }), l = ['A', 'B', 'C', 'D'].map(n => entrer(q, n)); l[0].dire({ t: 'lancer' });
+  assert.ok(l[0].dire({ t: 'abandonner' })); let p = l[1].vue().partie;
+  assert.equal(p.resultat, null); assert.equal(p.etat.pions[0], -1); assert.equal(p.etat.tour, 1); assert.deepEqual(p.sortis, [0]);
+  assert.equal(coup(l[0], { depl: 67 }), false, 'plus dans la partie');
+  assert.ok(coup(l[1], { depl: 37 })); assert.ok(coup(l[2], { depl: 13 })); assert.ok(coup(l[3], { depl: 43 }));
+  assert.equal(l[1].vue().partie.etat.tour, 1, 'on saute la personne partie');
+  l[2].dire({ t: 'quitter' }); assert.equal(l[1].vue().partie.resultat, null); assert.equal(l[1].vue().partie.places[2], null);
+  l[3].dire({ t: 'abandonner' }); assert.equal(l[1].vue().partie.resultat.gagnant, 1);
+});
+test('garder sa place : on attend, on reprend, ou on n’attend plus', () => {
+  const s = nouveau(), a = entrer(s, 'A'), b = entrer(s, 'B'), c = entrer(s, 'C'); a.dire({ t: 'lancer' }); pas(a);
+  assert.equal(b.dire({ t: 'sans', id: a.id }), false, 'A est encore là');
+  s.retirerLien(a); const a2 = entrer(s, 'A'); assert.equal(a2.vue().partie.ma, 0); assert.equal(a2.vue().partie.n, 1);
+  s.retirerLien(a2); assert.equal(c.dire({ t: 'sans', id: a.id }), false, 'C regarde');
+  assert.ok(b.dire({ t: 'sans', id: a.id })); assert.equal(b.vue().partie, null); assert.equal(s.personne(b.id).victoires, 0);
 });
