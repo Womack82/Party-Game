@@ -1,4 +1,4 @@
-# Party Game — v1.11
+# Party Game — v1.12
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)

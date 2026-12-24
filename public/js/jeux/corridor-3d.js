@@ -45,6 +45,14 @@ export async function creerScene(el, { vue, place, nb = 2 }) {
 
   const murs = new Map();
   let etatPions = null;
+  const arrets = [];
+  function glisser(p, i, choc) {
+    const o = pions[p], a = o.position.clone(), b = new T.Vector3(x0(i), HAUT, z0(i)); arrets[p]?.();
+    const loin = a.distanceTo(b); if (loin < .01) { o.position.copy(b); return; }
+    const saut = loin > 1.2 ? 1.15 : .4;
+    arrets[p] = bouger(300, k => { const q = 1 - (1 - k) ** 2.2; o.position.lerpVectors(a, b, q); o.position.y = HAUT + Math.sin(Math.PI * q) * saut; });
+    choc?.toc(calme.matches ? 0 : .28);
+  }
   return {
     ...base,
     // Position touchée, en cases (0 à 9) : { r, c } avec décimales
@@ -52,11 +60,8 @@ export async function creerScene(el, { vue, place, nb = 2 }) {
     placer(etat, anime, choc) {
       pions.forEach((o, p) => {
         const i = etat.pions[p], de = etatPions?.[p]; if (i === de && !choc.neuf) return;
-        const a = o.position.clone(), b = new T.Vector3(x0(i), HAUT, z0(i));
-        if (!anime || de === undefined || choc.neuf) { o.position.copy(b); return; }
-        const saut = a.distanceTo(b) > 1.2 ? 1.15 : .4;
-        bouger(300, k => { const q = 1 - (1 - k) ** 2.2; o.position.lerpVectors(a, b, q); o.position.y = HAUT + Math.sin(Math.PI * q) * saut; });
-        choc.toc(calme.matches ? 0 : .28);
+        if (!anime || de === undefined || choc.neuf) { arrets[p]?.(); o.position.set(x0(i), HAUT, z0(i)); return; }
+        glisser(p, i, choc);
       });
       etatPions = [...etat.pions];
       const vus = new Set();
@@ -68,6 +73,8 @@ export async function creerScene(el, { vue, place, nb = 2 }) {
       for (const [k, o] of murs) if (!vus.has(k)) { scene.remove(o); murs.delete(k); }
       dessiner();
     },
+    // Montrer un déplacement à l'essai, avant de valider (i = null : retour à la vraie case)
+    essayer(p, i, choc) { glisser(p, i ?? etatPions[p], choc); },
     montrer(cases) {
       pastilles.clear();
       for (const i of cases) { const o = new T.Mesh(gPastille, or); o.position.set(x0(i), HAUT + .012, z0(i)); pastilles.add(o); }

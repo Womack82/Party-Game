@@ -21,6 +21,7 @@
 - Règles nécessaires aussi sur le téléphone (cases possibles, coups interdits) : un seul fichier dans `public/js/regles/`, importé par le serveur. Le serveur revérifie toujours.
 - Nombre de personnes au choix : `formats: [2, 4]` dans `src/jeux/` ; le salon affiche deux boutons, avec 2 ou 4 pions dessinés au lieu de texte (demande d'Alex). À quatre à Corridor, les places tournent dans le sens des aiguilles d'une montre et chacun voit le plateau depuis son côté (`coteDe`).
 - Plateaux 3D (Corridor, Qawale) : base commune dans `public/js/jeux/scene-3d.js`, qui ne redessine que si quelque chose bouge. Après un changement d'aspect, refaire les affiches : `node outils/affiches-3d.cjs`.
+- **Chaque coup se valide** (demande d'Alex, 24/12/2026) : le coup est montré à l'essai, puis « Valider » ou « Annuler ». Rien n'est envoyé au premier toucher. À faire dans tous les jeux.
 - Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
 - L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.
 - Version : v1.0, puis v1.1, v1.2… à chaque changement, dans `public/version.json`, `VERSION` de `public/js/app.js` et `package.json` (1.1.0). L'app se recharge seule quand ce numéro change : ne pas retirer ce mécanisme.

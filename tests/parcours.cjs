@@ -37,9 +37,13 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await a.click('[data-a=lancer]'); await phrase(a, 'À toi de jouer');
   for (const p of [a, b, tele]) await p.locator('.corridor canvas').waitFor({ timeout: 15000 });
   await photo(a, 'cor-1-debut');
-  const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: nom }).evaluate(x => x.click()); };
+  const clavier = async (p, nom) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: nom }).evaluate(x => x.click()); await p.click('[data-o=valider]'); };
   const toucher = async (p, dx, dy) => { const q = await p.locator('.corridor canvas').boundingBox(); await p.touchscreen.tap(q.x + q.width * dx, q.y + q.height * dy); };
-  await toucher(a, .5, .72); await phrase(b, 'À toi de jouer');                      // avance d'une case
+  // Avancer d'une case : à l'essai, annulé, puis validé
+  await toucher(a, .5, .72); await a.locator('[data-o=valider]').waitFor(); await photo(a, 'cor-1b-valider');
+  await a.waitForTimeout(400); assert.ok((await b.locator('.phrase').innerText()).includes('Au tour de'), 'rien ne part avant de valider');
+  await a.click('[data-o=annuler]'); await a.locator('text=Touche un point').waitFor();
+  await toucher(a, .5, .72); await a.click('[data-o=valider]'); await phrase(b, 'À toi de jouer');
   await toucher(b, .5, .45); await b.locator('[data-o=poser]').waitFor();
   await b.click('[data-o=tourner]'); await photo(b, 'cor-2-mur'); await b.click('[data-o=annuler]');
   await b.locator('.corridor').focus(); await b.keyboard.press('ArrowUp'); await b.keyboard.press('Enter');              // mur au centre

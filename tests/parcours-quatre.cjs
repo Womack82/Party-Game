@@ -34,7 +34,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   await mur(a, 'ArrowUp', 'ArrowRight', 'ArrowRight'); await mur(b, 'ArrowUp', 'ArrowDown', 'ArrowDown'); await mur(c, 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowRight'); await mur(d, 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown');
 
   // Maëlle traverse ; les autres vont et viennent sur leur bord, vu de leur côté
-  const clavier = async (p, motif) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: motif }).first().evaluate(x => x.click()); await p.locator('.phrase', { hasNotText: 'À toi de jouer' }).waitFor(); };
+  const clavier = async (p, motif) => { await phrase(p, 'À toi de jouer'); await p.locator('.clavier-3d button', { hasText: motif }).first().evaluate(x => x.click()); await p.click('[data-o=valider]'); await p.locator('.phrase', { hasNotText: 'À toi de jouer' }).waitFor(); };
   let coups = 0;
   while (true) {
     const vers = a.locator('.clavier-3d button', { hasText: 'Vers le haut' }); await phrase(a, 'À toi de jouer');

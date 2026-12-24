@@ -18,7 +18,7 @@ export default {
     const [hr, hc] = [[-1, 0], [0, 1], [1, 0], [0, -1]][coteDe(nb, ma ?? 0)], [dr, dc] = [hc, -hr], enTravers = hr ? 'h' : 'v';
     el.innerHTML = `<div class="corridor plateau-3d"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="charge-3d">On sort le plateau…</p></div>${jouer ? '<div class="outils-3d"></div><div class="clavier-3d"></div>' : ''}`;
     const boite = el.querySelector('.corridor'), outils = el.querySelector('.outils-3d'), clavier = el.querySelector('.clavier-3d');
-    let scene = null, ferme = false, attente = null, partie = null, actif = false, mur = null, pret = false, sauts = [];
+    let scene = null, ferme = false, attente = null, partie = null, actif = false, mur = null, vise = null, pret = false, sauts = [];
 
     import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0, nb })).then(s => {
       if (ferme) return s.fermer();
@@ -36,19 +36,29 @@ export default {
       const refus = mur && refusMur(partie.etat, ma, mur);
       scene?.apercu(actif ? mur : null, refus);
       const html = !actif ? '' : mur
-        ? `<div><button class="btn contour" data-o="tourner">Tourner</button><button class="btn clair" data-o="poser" ${refus ? 'disabled' : ''}>Poser le mur</button><button class="btn contour" data-o="annuler">Annuler</button></div><p role="status">${refus || 'Glisse le doigt pour le déplacer.'}</p>`
+        ? `<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn contour" data-o="tourner">Tourner</button><button class="btn clair" data-o="poser" ${refus ? 'disabled' : ''}>Valider</button></div><p role="status">${refus || 'Glisse le doigt pour le déplacer.'}</p>`
+        : vise !== null ? '<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn clair" data-o="valider">Valider</button></div><p role="status">Le coup te convient ?</p>'
         : `<p>Touche un point pour avancer${partie.etat.reste[ma] ? ', une rainure pour poser un mur' : ''}.</p>`;
       if (outils.dataset.html !== html) { outils.innerHTML = html; outils.dataset.html = html; }
     }
-    function choisir(m) { mur = m; dessinerOutils(); }
+    function choisir(m) { if (m) viser(null); mur = m; dessinerOutils(); }
+    // Le pion avance à l'essai ; rien n'est envoyé avant « Valider »
+    function viser(i) {
+      if (i === partie.etat.pions[ma]) i = null;
+      if (i !== null) mur = null;
+      if (i !== vise) { vise = i; scene.essayer(ma, i, { toc: (...x) => son.toc(...x) }); }
+      scene.montrer(actif ? sauts.filter(x => x !== vise) : []); dessinerOutils();
+    }
+    function valider() { if (vise !== null && actif) jouer({ depl: vise }); }
     function poser() { if (mur && !refusMur(partie.etat, ma, mur)) { const m = mur; choisir(null); jouer({ mur: m }); } }
     outils?.addEventListener('click', e => {
       const o = e.target.closest('[data-o]')?.dataset.o;
       if (o === 'tourner') choisir({ ...mur, o: mur.o === 'h' ? 'v' : 'h' });
       if (o === 'poser') poser();
-      if (o === 'annuler') choisir(null);
+      if (o === 'valider') valider();
+      if (o === 'annuler') { viser(null); choisir(null); }
     });
-    clavier?.addEventListener('click', e => { const i = e.target.dataset.case; if (i && actif) jouer({ depl: Number(i) }); });
+    clavier?.addEventListener('click', e => { const i = e.target.dataset.case; if (i && actif && scene) { viser(Number(i)); outils.querySelector('[data-o=valider]')?.focus(); } });
 
     // Le mur va dans la rainure la plus proche du doigt
     function murSous({ r, c }) {
@@ -74,11 +84,13 @@ export default {
         const d = debut; debut = null; if (!d || d.glisse || !actif) return;
         const p = scene.viser(e); if (!p || p.r < -.5 || p.c < -.5 || p.r > N + .5 || p.c > N + .5) return;
         const r = Math.floor(p.r), c = Math.floor(p.c), i = r * N + c, bord = Math.max(Math.abs(p.r - r - .5), Math.abs(p.c - c - .5));
-        if (sauts.includes(i) && bord < .37) { choisir(null); return jouer({ depl: i }); }
+        if ((sauts.includes(i) || (vise !== null && i === partie.etat.pions[ma])) && bord < .37) return viser(i);
         if (partie.etat.reste[ma]) choisir(murSous(p));
       });
       boite.addEventListener('keydown', e => {
-        if (!actif || !partie.etat.reste[ma]) return;
+        if (!actif) return;
+        if (vise !== null && (e.key === 'Enter' || e.key === 'Escape')) { e.key === 'Enter' ? valider() : viser(null); return e.preventDefault(); }
+        if (!partie.etat.reste[ma]) return;
         const f = { ArrowUp: [hr, hc], ArrowDown: [-hr, -hc], ArrowLeft: [-dr, -dc], ArrowRight: [dr, dc] }[e.key];
         if (f) choisir(mur ? { ...mur, r: borne(mur.r + f[0], 0, N - 2), c: borne(mur.c + f[1], 0, N - 2) } : { o: enTravers, r: 4, c: 4 });
         else if (e.key === ' ' && mur) choisir({ ...mur, o: mur.o === 'h' ? 'v' : 'h' });
@@ -91,13 +103,14 @@ export default {
 
     function maj(p, a) {
       const neuf = !partie || p.n < partie.n || (p.n === 0 && partie.n !== 0);
-      if (!a || partie?.n !== p.n) mur = null;
+      const efface = !a || partie?.n !== p.n; if (efface) mur = null;
       partie = p; actif = a;
       if (!scene) { attente = [p, a]; return; }
+      if (efface && vise !== null) { if (p.etat.pions[ma] !== vise) scene.essayer(ma, null); vise = null; }
       scene.placer(p.etat, pret && !neuf, { neuf, toc: (...x) => son.toc(...x) });
       pret = true;
       sauts = a ? deplacements(p.etat, ma) : [];
-      scene.montrer(sauts);
+      scene.montrer(sauts.filter(x => x !== vise));
       scene.toile.classList.toggle('jouable', a);
       if (clavier) {
         const moi = p.etat.pions[ma];
