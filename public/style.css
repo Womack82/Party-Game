@@ -171,7 +171,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .plateau-3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; touch-action: pan-y; } .plateau-3d canvas.jouable { touch-action: none; cursor: pointer; }
 .charge-3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--texte-doux); }
 .outils-3d { min-height: 5.6rem; display: grid; align-content: start; gap: .6rem; text-align: center; color: var(--texte-doux); } .outils-3d div { display: flex; gap: .5rem; }
-body .plateau-3d.avec-reserve { aspect-ratio: 1 / 1.03; }
+body .plateau-3d.avec-reserve { aspect-ratio: 1 / 1.13; }
 .outils-3d .btn { flex: 1 1 auto; padding-inline: .7rem; font-size: 1.0625rem; white-space: nowrap; }
 .clavier-3d { display: flex; flex-wrap: wrap; gap: .5rem; } .clavier-3d:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .clavier-3d button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .6rem; background: var(--erable); color: var(--encre); }

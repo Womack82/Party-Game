@@ -6,6 +6,7 @@
 
 # Fait
 
+- [x] v1.16 — Corridor : murs plus bas, plateau plus grand
 - [x] v1.15 — Abandonner, garder sa place et rejoindre depuis l'accueil, ne plus attendre une personne absente ; victoires retirées du haut de la partie
 - [x] v1.15 — Corridor : vrais murs 3D devant soi ; à quatre, mêmes pions en quatre bruns ; « À deux / À quatre » avec les pions
 - [x] v1.14 — Corridor : les murs devant soi sont de biais, en relief
