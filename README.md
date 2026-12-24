@@ -1,7 +1,7 @@
 # Party Game — v1.8
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
-Adresse prévue : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
+Adresse : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
 
 ## Jouer
 

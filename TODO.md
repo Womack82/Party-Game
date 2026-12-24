@@ -1,6 +1,5 @@
 # À faire
 
-- [ ] Mettre en ligne : ajouter le secret `CLOUDFLARE_API_TOKEN` dans GitHub
 - [ ] Corridor à quatre (5 murs chacun)
 - [ ] Prochains duels : bataille navale, dames…
 - [ ] Jeux de groupe : quiz, dessine et devine, bluff et imposteur
