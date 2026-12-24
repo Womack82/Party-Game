@@ -1,4 +1,4 @@
-# Party Game — v1.17
+# Party Game — v1.18
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
@@ -32,7 +32,7 @@ npm install
 npm run local
 ```
 
-`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé). `node tests/parcours-quatre.cjs` joue à Corridor à quatre. `node tests/parcours-salon.cjs` vérifie la vie du salon (changer de jeu, revenir, quitter). `node tests/parcours-qawale.cjs` joue une partie de Qawale jusqu'à la victoire.
+`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé). `node tests/parcours-quatre.cjs` joue à Corridor à quatre. `node tests/parcours-ecrans.cjs` vérifie que tout tient sans défiler sur plusieurs tailles d'iPhone. `node tests/parcours-salon.cjs` vérifie la vie du salon (changer de jeu, revenir, quitter). `node tests/parcours-qawale.cjs` joue une partie de Qawale jusqu'à la victoire.
 
 ## Organisation
 

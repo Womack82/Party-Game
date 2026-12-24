@@ -25,8 +25,8 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   const a = await ouvrir('a', iphone), b = await ouvrir('b', iphone);
   await a.goto(BASE); await photo(a, 'tel-1-accueil');
   assert.equal(await a.locator('text=/télé(?!phone)/i').count(), 0, 'aucun jeu ne demande la télé');
-  await a.fill('#code', '12'); await a.click('text=Rejoindre'); await a.locator('.erreur').waitFor();
-  await a.fill('#code', code); await a.click('text=Rejoindre');
+  await a.fill('#code', '12'); await a.click('.rejoindre button'); await a.locator('.erreur').waitFor();
+  await a.fill('#code', code); await a.click('.rejoindre button');
   await photo(a, 'tel-2-nom'); await nommer(a, 'Maëlle');
   await a.locator('.invitation').waitFor();
   assert.ok(await a.locator('[data-a=lancer]').isDisabled());

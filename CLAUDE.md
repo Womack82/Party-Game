@@ -31,7 +31,7 @@
 
 ## Design
 
-- L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, en grand. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
+- L'accueil est un **mur d'affiches** (choix d'Alex, 24/12/2026) : page neutre en noir sur blanc (Archivo large), une bande par jeu avec ses couleurs, son écriture et son vrai plateau. La dernière partie jouée passe en premier, sans texte pour le dire (demande d'Alex). Le salon qu'on vient de quitter se rejoint par un bouton sous « Règles », sur l'affiche de son jeu. **Chaque jeu a sa propre ambiance**, déclarée par `data-jeu` (`--affiche`, `--affiche-encre`, `--feutre…`) ; le salon et la partie prennent l'ambiance du jeu.
 - Canvas des propositions : https://claude.ai/artifact/AqkcnVCn77iCDtPZh6WuGN
 - Corridor doit ressembler au vrai jeu (photo fournie par Alex) : plateau acajou laqué aux cases en relief, murs d'érable clair debout dans les rainures, pions tournés.
 - Corridor : les murs restants (vrais murs 3D, même taille que sur le plateau) sont posés devant la personne et se glissent sur le plateau (demande d'Alex). Pendant le geste, le mur se tient au-dessus du doigt pour rester visible.
@@ -39,6 +39,7 @@
 - Puissance 4 et Morpion ont été retirés à la demande d'Alex (24/12/2026) : ne pas les remettre ni les proposer.
 - Icône choisie par Alex (24/12/2026) : « Face à face », deux pions tête-bêche noir et sable. Source : `public/icons/icon.svg` ; après une retouche, `node outils/icones.cjs` et augmenter `?v=` dans `index.html` et le manifeste.
 - **Boutons : couleur unie, jamais de texture bois** (demande d'Alex, 24/12/2026). Variables `--bouton` et `--bouton-encre` de chaque jeu. Le bois est réservé aux plateaux et aux pièces.
+- Pendant une partie, tout tient dans l'écran sans défiler, bouton du bas compris, et on ne peut pas zoomer (demandes d'Alex). Le plateau rétrécit s'il le faut. Vérifier avec `node tests/parcours-ecrans.cjs`.
 - Jeux en bois : titres en Caprasimo, texte en Gabarito. Couleurs : seulement les variables en haut de `style.css`.
 - Les deux camps se distinguent aussi par la forme, jamais par la couleur seule. Exception voulue par Alex : à quatre à Corridor, les pions sont identiques, aux couleurs de la boîte (aubergine, bois pâle, violine, hêtre).
 - Interdits : fond crème, titre à empattements avec un mot en italique, petites étiquettes en majuscules, dégradés violets, cartes identiques avec icône, emojis, textes de remplissage.

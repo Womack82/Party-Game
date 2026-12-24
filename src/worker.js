@@ -59,7 +59,7 @@ export class SalonObjet extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + DUREE);
     return true;
   }
-  etat() { return this.salon ? { partie: this.salon.enCours } : null; }
+  etat() { return this.salon ? { jeu: this.salon.d.jeu, partie: this.salon.enCours } : null; }
 
   async fetch(request) {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket attendu', { status: 426 });

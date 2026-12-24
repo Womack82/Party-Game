@@ -4,7 +4,7 @@ import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.17'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.18'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -79,7 +79,7 @@ async function chercherDernier() {
   try {
     const r = await fetch(`/api/salons/${code}`);
     if (r.status === 404) return memoire.ecrire('dernier', null);
-    if (r.ok && S.ecran === 'accueil') { S.dernier = code; S.dernierPartie = (await r.json()).partie; const el = $('#dernier'); if (el) el.innerHTML = htmlDernier(); }
+    if (r.ok && S.ecran === 'accueil') { S.dernier = code; S.dernierJeu = (await r.json()).jeu; for (const el of document.querySelectorAll('.affiche-reprise')) el.innerHTML = htmlDernier(el.dataset.id); }
   } catch {}
 }
 
@@ -181,7 +181,7 @@ async function garderEcran() {
 // ------------------------------------------------------------------ morceaux d'écran
 const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
-const htmlDernier = () => (S.dernier ? `<button class="btn ${S.dernierPartie ? 'clair' : 'contour'} large" data-a="revenir">${S.dernierPartie ? 'Rejoindre la partie en cours' : 'Revenir dans le salon'} ${S.dernierPartie ? `(${S.dernier})` : S.dernier}</button>` : '');
+const htmlDernier = id => (S.dernier && S.dernierJeu === id ? `<button class="btn-regles plein" data-a="revenir">Rejoindre (${S.dernier})</button>` : '');
 const imageBoite = j => `<span class="boite-image"><img src="${j.image}" alt="" width="640" height="520"></span>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData(lienSalon()); q.make(); return `<div class="qr" role="img" aria-label="QR code pour entrer dans le salon ${S.code}">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const champCode = texte => `<form class="code-form" data-f="code"><label for="code">${texte}</label>
@@ -214,9 +214,9 @@ const plaque = i => {
 // ------------------------------------------------------------------ écrans
 // Une bande du mur d'affiches : les couleurs, l'écriture et le plateau du jeu
 const affiche = (j, attrs) => `<button class="affiche" data-jeu="${j.id}" ${attrs}><span class="affiche-texte"><span class="affiche-nom">${j.nom}</span></span>${imageBoite(j)}</button>`;
-// À l'accueil, l'affiche entière ouvre le jeu, et le bouton « Règles » est posé dessus
-const grandeAffiche = (j, infos) => `<div class="affiche" data-jeu="${j.id}"><div class="affiche-texte"><button class="affiche-ouvrir" data-a="ouvrir" data-id="${j.id}"><span class="affiche-nom">${j.nom}</span><span class="affiche-infos">${infos}</span></button>
-  <button class="btn-regles" data-a="regles" data-id="${j.id}" aria-label="Règles de ${j.nom}">Règles</button></div>${imageBoite(j)}</div>`;
+// À l'accueil, l'affiche entière ouvre le jeu, et les boutons « Règles » et « Rejoindre » (salon qu'on vient de quitter) sont posés dessus
+const grandeAffiche = j => `<div class="affiche" data-jeu="${j.id}"><div class="affiche-texte"><button class="affiche-ouvrir" data-a="ouvrir" data-id="${j.id}"><span class="affiche-nom">${j.nom}</span><span class="affiche-infos">${j.resume}</span></button>
+  <button class="btn-regles" data-a="regles" data-id="${j.id}" aria-label="Règles de ${j.nom}">Règles</button><div class="affiche-reprise" data-id="${j.id}">${htmlDernier(j.id)}</div></div>${imageBoite(j)}</div>`;
 const FILTRES = { tous: 'Tous', duo: 'À deux', groupe: 'En groupe' };
 const genre = j => (j.groupe ? 'groupe' : 'duo');
 function accueil() {
@@ -226,8 +226,8 @@ function accueil() {
   return `<main class="mur">
     <header><h1>Party Game</h1>
     ${filtrer ? `<nav aria-label="Filtrer les jeux">${Object.entries(FILTRES).map(([k, t]) => `<button data-a="filtre" data-id="${k}" aria-pressed="${k === f}">${t}</button>`).join('')}</nav>` : '<p>Choisis un jeu, puis invite quelqu’un.</p>'}
-    ${S.erreur ? htmlErreur() : ''}<div id="dernier">${htmlDernier()}</div></header>
-    <div class="affiches">${jeux.map(j => grandeAffiche(j, j.id === joue ? 'Ta dernière partie' : j.resume)).join('')}</div>
+    ${S.erreur ? htmlErreur() : ''}</header>
+    <div class="affiches">${jeux.map(grandeAffiche).join('')}</div>
     <div class="bas"><form class="rejoindre" data-f="code"><label for="code">Un code ?</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" ${S.erreur ? 'aria-invalid="true"' : ''}><button class="btn clair">Rejoindre</button></form>
     ${JEUX.some(j => j.tele) ? `<section class="sur-tele">${icone('tele')}<p>Pour jouer sur la télé, ouvre <a href="/tele">${h(location.host)}/tele</a> dans son navigateur, ou envoie-lui l’écran d’un ordinateur.</p></section>` : ''}
     <footer>${S.nom ? `<button class="lien" data-a="nom">Tu joues sous le nom ${h(S.nom)}. Changer</button>` : ''}<span>${VERSION}</span></footer></div>
@@ -392,5 +392,9 @@ app.addEventListener('submit', e => {
   else if (S.suite) creerSalon(false, S.suite);
   else aller('/');
 });
+
+// Pas de zoom (demande d'Alex) : l'iPhone ignore en partie la balise viewport
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 router(); reveil();

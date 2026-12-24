@@ -31,7 +31,7 @@ body[data-jeu=""] {
 }
 
 * { box-sizing: border-box; }
-html { background: var(--feutre-bas); -webkit-text-size-adjust: 100%; }
+html { touch-action: pan-x pan-y; background: var(--feutre-bas); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--texte); font: 400 1.0625rem/1.45 var(--corps); accent-color: var(--erable);
   background: radial-gradient(120% 70% at 50% 0, var(--feutre-haut), var(--feutre) 55%, var(--feutre-bas)) var(--feutre); -webkit-tap-highlight-color: transparent;
@@ -41,10 +41,10 @@ h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
 h1, h2, .boite-nom, .tele-code { font-family: var(--titre); font-weight: 400; line-height: 1.08; text-wrap: balance; }
 h2 { font-size: 1.35rem; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; touch-action: manipulation; } button:disabled { cursor: default; }
+button { cursor: pointer; touch-action: pan-x pan-y; } button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--erable-clair); outline-offset: 3px; }
 [hidden] { display: none !important; }
-.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cache { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ico { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------------------------------------------------------------- boutons et champs */
@@ -79,7 +79,7 @@ section > h2 { margin-bottom: .75rem; }
 /* Le mur d'affiches : une bande par jeu. Les bandes remplissent l'écran, la première est la plus grande. */
 .mur { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; --bord: max(1.25rem, calc(50vw - 30rem)); }
 .mur header { padding: calc(env(safe-area-inset-top) + 1.75rem) var(--bord) 1.25rem; } .mur h1, .nom h1 { font-weight: 800; font-stretch: 125%; letter-spacing: -.035em; }
-.mur h1 { font-size: clamp(2.35rem, 11.6vw, 4.5rem); line-height: .9; } .mur header p { margin-top: .7rem; font-size: 1.125rem; } .mur header .erreur, #dernier:not(:empty) { margin-top: 1rem; }
+.mur h1 { font-size: clamp(2.35rem, 11.6vw, 4.5rem); line-height: .9; } .mur header p { margin-top: .7rem; font-size: 1.125rem; } .mur header .erreur, 
 .mur nav { display: flex; gap: 1.4rem; margin: .5rem 0 -.6rem; } .mur nav button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--texte-doux); font-weight: 700; } .mur nav [aria-pressed=true] { color: var(--texte); border-color: currentColor; }
 .affiches { flex: 1; display: flex; flex-direction: column; }
 .affiche { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; flex: 1 0 8.25rem; padding: 0 var(--bord); border: 0; background: var(--affiche); color: var(--affiche-encre); text-align: left; }
@@ -90,13 +90,15 @@ section > h2 { margin-bottom: .75rem; }
 @media (max-width: 370px) { .affiche-nom { font-size: 1.75rem; } .affiche .boite-image { width: 8rem; } .affiches .affiche:not(:first-child) { min-height: 9rem; } }
 /* La grande affiche : le plateau déborde du cadre. S'il n'y a que deux jeux, les deux sont grandes. */
 .affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) { align-items: flex-start; padding-top: 1.4rem; } .affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .affiche-texte { max-width: 54%; }
-.affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .boite-image { position: absolute; right: calc(var(--bord) - 3.4rem); bottom: -1.6rem; width: min(17rem, 66vw); margin: 0; }
+.affiches :is(.affiche:first-child, .affiche:last-child:nth-child(2)) .boite-image { position: absolute; right: calc(var(--bord) - 2.7rem); bottom: -1.3rem; width: min(13.6rem, 52.8vw); margin: 0; }
 /* Assez de hauteur : plateau plus grand */
-@media (min-height: 760px) { .affiches .affiche:nth-child(2):last-child .boite-image, .affiches .affiche:first-child:nth-last-child(2) .boite-image { width: min(23rem, 80vw); bottom: -2.2rem; } }
+@media (min-height: 760px) { .affiches .affiche:nth-child(2):last-child .boite-image, .affiches .affiche:first-child:nth-last-child(2) .boite-image { width: min(18.4rem, 64vw); bottom: -1.8rem; } }
 @media (hover: hover) { .affiche:hover .boite-image { transform: scale(1.06); } }
 .affiche-ouvrir { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; } .affiche-ouvrir::after { content: ""; position: absolute; inset: 0; } .affiches .affiche-texte { position: static; } .affiches .affiche-ouvrir > span { position: relative; z-index: 1; }
 .affiche-ouvrir:focus-visible { outline: none; } .affiche-ouvrir:focus-visible::after, .choix .affiche:focus-visible { outline: 4px solid var(--affiche-encre); outline-offset: -8px; }
-.btn-regles { min-height: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: 2rem; background: none; font-weight: 700; } .affiche .btn-regles { position: relative; z-index: 2; margin-top: .8rem; font-family: Archivo, Arial, sans-serif; background: var(--affiche); }
+.btn-regles { min-height: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: 2rem; background: none; font-weight: 700; } .affiche .btn-regles { position: relative; z-index: 2; margin-top: .8rem; font-family: Archivo, Arial, sans-serif; background: var(--affiche); } .affiche .btn-regles.plein { margin-top: .6rem; white-space: nowrap; background: var(--affiche-encre); border-color: var(--affiche-encre); color: var(--affiche); }
+/* Avec « Rejoindre », l'affiche grandit pour ne rien couper */
+.affiches .affiche:has(.plein) { min-height: max-content; padding-bottom: 1.2rem; }
 .btn-regles:active { transform: translateY(1px); }
 .bas { padding: 1rem var(--bord) calc(env(safe-area-inset-bottom) + .5rem); border-top: 2px solid var(--texte); }
 .rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; white-space: nowrap; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: min(6.4rem, 26vw); padding-inline: .7rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
@@ -111,7 +113,7 @@ body[data-jeu=""] #app .btn, body[data-jeu=""] input { border-radius: 0; } body[
 .choix .affiche::before { content: ""; box-sizing: border-box; position: absolute; left: 1rem; width: 1.625rem; height: 1.625rem; border: 2px solid currentColor; border-radius: 50%; }
 .choix .affiche[aria-pressed=true]::before { background: radial-gradient(circle closest-side, currentColor 48%, transparent 53%); }
 .choix .affiche[aria-pressed=true] { box-shadow: 0 0 0 3px var(--feutre-bas), 0 0 0 6px var(--texte); }
-#dernier:empty { display: none; }
+
 
 /* Boîte du jeu, sur l'écran de la télé */
 .boite {
@@ -193,7 +195,16 @@ body[data-jeu=qawale] .plateau-3d { aspect-ratio: 1 / .98; } body[data-jeu=qawal
 .partie:has([data-a=lancer]) .outils-3d { min-height: 0; }
 /* À quatre : plaques plus basses, pour garder la place du plateau */
 .partie .plaques:has(.plaque:nth-child(3)) { gap: .4rem .6rem; } .partie .plaques:has(.plaque:nth-child(3)) .plaque { padding-block: .3rem; line-height: 1.2; }
-@media (max-height: 640px) { .partie { gap: .7rem; } .phrase { font-size: 1.4rem; } .partie .plateau { width: min(100%, 62vh); margin-inline: auto; } }
+/* La partie tient toujours dans l'écran, sans défiler : c'est le plateau qui s'adapte à la hauteur */
+.partie { height: 100vh; height: 100dvh; } .partie > * { flex: none; }
+.partie > .plateau { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; } .partie .plateau-3d { flex: 0 1 auto; min-height: 11rem; } .partie .outils-3d { flex: none; }
+/* « Abandonner » partage sa place avec les boutons du coup en préparation */
+.partie:has([data-a=abandonner]) .outils-3d { min-height: 6rem; } .partie:has([data-a=abandonner]):has(.outils-3d) > .action { min-height: 2.75rem; }
+@media (max-height: 780px) {
+  .partie { gap: .5rem; padding-top: calc(env(safe-area-inset-top) + .6rem); padding-bottom: calc(env(safe-area-inset-bottom) + .5rem); } .partie .phrase { font-size: 1.4rem; }
+  .partie:has([data-a=abandonner]):has(.outils-3d) > .action { margin-top: -3.25rem; } .partie:has(.outils-3d .btn):has([data-a=abandonner]) > .action { visibility: hidden; }
+  .partie .plaques:has(.plaque:nth-child(3)) { grid-template-columns: repeat(4, 1fr); gap: .3rem; } .partie .plaques:has(.plaque:nth-child(3)) .plaque { gap: .15rem; padding: .3rem; letter-spacing: -.03em; } .partie .plaques:has(.plaque:nth-child(3)) .jeton { transform: scale(.68); margin: 0 -.35rem; } .partie .plaques:has(.plaque:nth-child(3)) .sortie .jeton { display: none; }
+}
 
 /* ---------------------------------------------------------------- télé : tout est proportionnel à l'écran, lisible du divan */
 .tele { min-height: 100vh; padding: 5vh 5vw; font-size: 2.6vh; }

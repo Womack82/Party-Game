@@ -6,6 +6,7 @@
 
 # Fait
 
+- [x] v1.18 — La partie tient dans l'écran sans défiler ; plus de zoom ; accueil : « Rejoindre » sous « Règles », plateaux 20 % plus petits
 - [x] v1.17 — Corridor : deux fois plus d'espace entre le plateau et les murs
 - [x] v1.16 — Corridor : murs plus bas, plateau plus grand
 - [x] v1.15 — Abandonner, garder sa place et rejoindre depuis l'accueil, ne plus attendre une personne absente ; victoires retirées du haut de la partie

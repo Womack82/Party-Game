@@ -34,9 +34,9 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
 
   // Retour arrière, reprise, puis départ
   // Garder sa place : l'autre attend, puis on rejoint la partie depuis l'accueil
-  await a.click('[data-a=sortir]'); await photo(a, 'quitter'); await a.click('#q-garder'); await a.locator('text=Rejoindre la partie en cours').waitFor(); await photo(a, 'accueil-reprise');
+  await a.click('[data-a=sortir]'); await photo(a, 'quitter'); await a.click('#q-garder'); await a.locator('.affiche[data-jeu=qawale] >> text=Rejoindre (').waitFor(); assert.equal(await a.locator('[data-a=revenir]').count(), 1); await photo(a, 'accueil-reprise');
   await c.locator('.phrase', { hasText: 'On attend le retour de Maëlle' }).waitFor(); await c.locator('text=Ne plus attendre Maëlle').waitFor(); await photo(c, 'attente');
-  await a.click(`text=Rejoindre la partie en cours (${code})`); await a.locator('.plateau-3d canvas').waitFor({ timeout: 15000 });
+  await a.click(`text=Rejoindre (${code})`); await a.locator('.plateau-3d canvas').waitFor({ timeout: 15000 });
   await a.click('[data-a=sortir]'); await a.click('#q-oui'); await a.locator('.mur').waitFor();
   await c.locator('.phrase', { hasText: 'Maëlle abandonne, tu gagnes' }).waitFor(); await c.click('[data-a=accueil]'); await c.locator('.invitation').waitFor(); assert.equal(await c.locator('.personnes li').count(), 2);
   const debord = await c.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(debord <= 0, 'débordement horizontal');
