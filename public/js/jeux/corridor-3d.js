@@ -1,21 +1,23 @@
 // Le plateau de Corridor en 3D : acajou laqué, planchettes d'érable, pions tournés.
 import { T, bloc, calme, creerBase } from './scene-3d.js';
-import { N } from '../regles/corridor.js';
+import { N, coteDe } from '../regles/corridor.js';
 
 const TUILE = .85, HAUT = .17, MUR_H = .74, MUR_E = .13, MARGE = .5;
 const x0 = i => (i % N) - 4, z0 = i => Math.floor(i / N) - 4;
 
 // vue : 'jeu' (téléphone, depuis son camp) ou 'photo' (télé et affiche, en angle)
-export async function creerScene(el, { vue, place }) {
+export async function creerScene(el, { vue, place, nb = 2 }) {
+  // Chacun voit le plateau depuis son côté
+  const angle = [0, -Math.PI / 2, Math.PI, Math.PI / 2][coteDe(nb, place ?? 0)];
   const photo = vue === 'photo', cote = N + 2 * MARGE - .2, d = cote / 2;
   const base = await creerBase(el, {
-    azimut: photo ? .5 : place === 1 ? Math.PI : 0, hauteur: photo ? .82 : 1.12, champ: photo ? 24 : 14, sens: place === 1 ? -1 : 1, solY: -.38,
+    azimut: photo ? .5 : angle, hauteur: photo ? .82 : 1.12, champ: photo ? 24 : 14, tour: photo ? 0 : angle, solY: -.38,
     coins: [-d, d].flatMap(x => [-d, d].flatMap(z => [-.38, photo ? .5 : .3].map(y => new T.Vector3(x, y, z)))),
   });
   const { scene, noyer, erable, rouge, mat, maille, dessiner, bouger } = base;
   const M = {
     socle: mat(noyer, new T.Color(1.15, .3, .2), .5, .09), tuile: mat(noyer, new T.Color(1.7, .46, .3), .4, .2, .16, .24),
-    mur: mat(erable, new T.Color(1.22, 1.16, 1.12), .6, .35), pions: [mat(rouge, 0xffffff, .28, .5), mat(erable, new T.Color(1.3, 1.32, 1.4), .32, .5)],
+    mur: mat(erable, new T.Color(1.22, 1.16, 1.12), .6, .35), pions: [mat(rouge, 0xffffff, .28, .5), mat(erable, new T.Color(1.3, 1.32, 1.4), .32, .5), mat(erable, new T.Color(.2, .75, 3), .3, .5), mat(erable, new T.Color(.22, .75, .2), .3, .5)],
   };
   const socle = maille(bloc(cote, cote, .38, .45, .07), M.socle); socle.position.y = -.38; scene.add(socle);
   const tuiles = new T.InstancedMesh(bloc(TUILE, TUILE, HAUT, .05, .035), M.tuile, N * N); tuiles.castShadow = tuiles.receiveShadow = true;
@@ -26,11 +28,13 @@ export async function creerScene(el, { vue, place }) {
   scene.add(tuiles);
 
   // Profil du pion : base évasée, taille fine, boule
-  const profil = [[0, 0], [.3, 0], [.315, .03], [.3, .09], [.2, .3], [.13, .47], [.115, .52]].map(p => new T.Vector2(...p));
-  for (let a = -58; a <= 90; a += 9) profil.push(new T.Vector2(Math.max(Math.cos(a * Math.PI / 180) * .205, 0), .7 + Math.sin(a * Math.PI / 180) * .205));
-  profil.push(new T.Vector2(0, .905));
-  const gPion = new T.LatheGeometry(profil, 40), gMur = bloc(1.85, MUR_E, MUR_H, .03, .018);
-  const pions = [0, 1].map(p => { const o = maille(gPion, M.pions[p]); o.scale.setScalar(1.18); scene.add(o); return o; });
+  // À quatre, la tête change aussi de forme : boule, boule, pointe, disque
+  const pied = [[0, 0], [.3, 0], [.315, .03], [.3, .09], [.2, .3], [.13, .47], [.115, .52]], tourner = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), 40), boule = [];
+  for (let a = -58; a <= 90; a += 9) boule.push([Math.max(Math.cos(a * Math.PI / 180) * .205, 0), .7 + Math.sin(a * Math.PI / 180) * .205]);
+  const gBoule = tourner([...pied, ...boule, [0, .905]]);
+  const gPions = nb === 2 ? [gBoule, gBoule] : [gBoule, gBoule, tourner([...pied, [.25, .53], [.262, .56], [.25, .59], [.03, 1.03], [0, 1.045]]), tourner([...pied, [.27, .56], [.295, .6], [.295, .68], [.27, .72], [0, .72]])];
+  const gMur = bloc(1.85, MUR_E, MUR_H, .03, .018);
+  const pions = gPions.map((g, p) => { const o = maille(g, M.pions[p]); o.scale.setScalar(1.18); scene.add(o); return o; });
   const poserMur = (o, { o: sensMur, r, c }) => { o.position.set(c - 3.5, .01, r - 3.5); o.rotation.y = sensMur === 'h' ? 0 : Math.PI / 2; };
 
   // Repères : cases possibles, rangée d'arrivée, dernier départ

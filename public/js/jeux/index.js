@@ -5,7 +5,7 @@
 //   detail(etat, place) (facultatif) : petit texte à côté du nom,
 //   groupe: true (facultatif) : jeu à plusieurs ; le filtre « À deux / En groupe » apparaît alors à l'accueil,
 //   tele: true (facultatif) : ce jeu se joue avec une télé. L'accueil explique alors comment l'ouvrir,
-//   creer(el, jouer, { ma, tele }) → { maj(partie, actif), fermer() (facultatif) } }. jouer = null si on ne fait que regarder.
+//   creer(el, jouer, { ma, tele, nb }) → { maj(partie, actif), fermer() (facultatif) } }. jouer = null si on ne fait que regarder.
 import corridor from './corridor.js';
 import qawale from './qawale.js';
 

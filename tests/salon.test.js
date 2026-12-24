@@ -104,3 +104,27 @@ test('un salon sauvegardé avec un jeu retiré revient au premier jeu', () => {
     assert.equal(a.vue().jeu, 'corridor'); assert.equal(a.vue().partie, null); assert.ok(b.dire({ t: 'lancer' }));
   }
 });
+
+test('Corridor à quatre : choix du nombre, quatre places, qui gagne reste', () => {
+  const s = nouveau(), l = ['A', 'B', 'C'].map(n => entrer(s, n)), [a] = l;
+  assert.equal(a.dire({ t: 'format', nb: 3 }), false); assert.ok(a.dire({ t: 'format', nb: 4 }));
+  assert.equal(a.vue().requis, 4); assert.equal(a.dire({ t: 'lancer' }), false, 'il manque quelqu’un');
+  l.push(entrer(s, 'D'), entrer(s, 'E')); assert.ok(a.dire({ t: 'lancer' }));
+  assert.equal(a.dire({ t: 'format', nb: 2 }), false, 'pas en pleine partie');
+  assert.deepEqual(l.map(x => x.vue().partie.ma), [0, 1, 2, 3, null]);
+  // B, C et D vont et viennent sur leur bord, A traverse
+  const bord = [null, [27, 36], [3, 4], [35, 44]];
+  for (let t = 0; t < 40 && !a.vue().partie.resultat; t++) {
+    const { etat } = a.vue().partie, p = etat.tour, ou = etat.pions[p];
+    assert.ok(coup(l[p], { depl: p ? bord[p].find(x => x !== ou) : ou - 9 === etat.pions[2] ? ou - 8 : ou - 9 }));
+  }
+  assert.equal(a.vue().partie.resultat.gagnant, 0);
+  assert.ok(a.dire({ t: 'lancer' }));
+  const { places, etat } = a.vue().partie;
+  assert.equal(places[0], a.id); assert.ok(places.includes(l[4].id)); assert.ok(!places.includes(l[3].id));
+  assert.equal(places[etat.tour], l[4].id, 'la nouvelle personne commence');
+  // Qawale reste à deux, et le choix est retrouvé au retour
+  a.dire({ t: 'arreter' }); a.dire({ t: 'jeu', jeu: 'qawale' }); assert.equal(a.vue().requis, 2);
+  assert.equal(a.dire({ t: 'format', nb: 4 }), false);
+  a.dire({ t: 'jeu', jeu: 'corridor' }); assert.equal(a.vue().requis, 4);
+});

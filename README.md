@@ -1,4 +1,4 @@
-# Party Game — v1.9
+# Party Game — v1.10
 
 Des jeux à deux ou à plusieurs, chacun sur son téléphone, côte à côte ou à distance.
 Adresse : https://party-game.alexandre-yvergniaux.workers.dev (Cloudflare, offre gratuite)
@@ -32,7 +32,7 @@ npm install
 npm run local
 ```
 
-`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé). `node tests/parcours-salon.cjs` vérifie la vie du salon (changer de jeu, revenir, quitter). `node tests/parcours-qawale.cjs` joue une partie de Qawale jusqu'à la victoire.
+`npm test` vérifie les règles et les salons. `node tests/parcours.cjs` joue des parties complètes dans un vrai navigateur (deux téléphones, une personne qui regarde, une télé). `node tests/parcours-quatre.cjs` joue à Corridor à quatre. `node tests/parcours-salon.cjs` vérifie la vie du salon (changer de jeu, revenir, quitter). `node tests/parcours-qawale.cjs` joue une partie de Qawale jusqu'à la victoire.
 
 ## Organisation
 
@@ -57,4 +57,4 @@ outils/              fabrique les textures de bois et les icônes PNG
 5. Écrire ses règles dans `public/js/jeux/aide.js` : elles s'affichent avec le bouton « Règles ».
 5. Tester ses règles dans `tests/salon.test.js`.
 
-Le modèle actuel convient aux jeux à deux, chacun son tour. Les jeux de groupe (quiz, dessin…) demanderont d'ajouter des parties à nombre de joueurs variable et des chronos dans `src/salon.js`.
+Le modèle actuel convient aux jeux chacun son tour, à deux ou à plus : `formats: [2, 4]` dans `src/jeux/` fait apparaître le choix dans le salon. Les jeux de groupe (quiz, dessin…) demanderont d'ajouter des chronos et des réponses en même temps dans `src/salon.js`.

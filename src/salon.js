@@ -12,7 +12,7 @@ export const nettoyerNom = n => String(n ?? '').replace(/[\u0000-\u001f\u007f\u2
 export class Salon {
   constructor(donnees) {
     // file : ordre de passage. Les premières personnes connectées de la file jouent.
-    this.d = { code: '', jeu: 'corridor', personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
+    this.d = { code: '', jeu: 'corridor', format: 2, personnes: [], file: [], partie: null, places: [], premier: null, ...donnees };
     // Un salon sauvegardé avec un jeu retiré depuis revient au premier jeu
     if (!Object.hasOwn(JEUX, this.d.jeu)) Object.assign(this.d, { jeu: 'corridor', partie: null, places: [] });
     this.liens = new Set();
@@ -72,6 +72,8 @@ export class Salon {
   }
 
   // ---------------------------------------------------------------- actions
+  // Combien de personnes jouent : le choix du salon si le jeu le permet
+  get joueurs() { const j = JEUX[this.d.jeu]; return j.formats?.includes(this.d.format) ? this.d.format : j.joueurs; }
   get enCours() { return !!this.d.partie && !this.d.partie.resultat; }
   joue(id) { return this.enCours && this.d.places.includes(id); }
 
@@ -81,6 +83,9 @@ export class Salon {
       case 'jeu': // choisir le jeu (hors partie)
         if (this.enCours || !Object.hasOwn(JEUX, m.jeu)) return false;
         d.jeu = m.jeu; d.partie = null; return true;
+      case 'format': // à deux, à quatre… (avant la partie)
+        if (d.partie || !JEUX[d.jeu].formats?.includes(m.nb)) return false;
+        d.format = m.nb; return true;
       case 'lancer': return this.lancer();
       case 'coup': {
         const place = d.places.indexOf(moi.id);
@@ -116,23 +121,23 @@ export class Salon {
   }
 
   // Qui jouera la prochaine partie : les premières personnes connectées de la file
-  prochaines() { return this.d.file.filter(id => this.connectee(id)).slice(0, JEUX[this.d.jeu].joueurs); }
+  prochaines() { return this.d.file.filter(id => this.connectee(id)).slice(0, this.joueurs); }
 
   lancer() {
     const d = this.d;
     if (this.enCours) return false;
-    const jeu = JEUX[d.jeu], choisies = this.prochaines();
-    if (choisies.length < jeu.joueurs) return false;
+    const jeu = JEUX[d.jeu], nb = this.joueurs, choisies = this.prochaines();
+    if (choisies.length < nb) return false;
     // Chacun garde sa place (donc sa couleur) d'une partie à l'autre
-    const places = d.places.length === jeu.joueurs ? d.places.map(id => (choisies.includes(id) ? id : null)) : Array(jeu.joueurs).fill(null);
+    const places = d.places.length === nb ? d.places.map(id => (choisies.includes(id) ? id : null)) : Array(nb).fill(null);
     const nouvelles = choisies.filter(id => !places.includes(id));
     const reste = [...nouvelles];
     d.places = places.map(id => id ?? reste.shift());
-    // La nouvelle personne commence ; sinon on alterne
-    const premier = nouvelles.length === 1 ? d.places.indexOf(nouvelles[0])
-      : nouvelles.length ? 0 : (d.places.indexOf(d.premier) + 1) % jeu.joueurs;
-    d.premier = d.places[premier];
-    d.partie = { n: 0, etat: jeu.creer(premier), resultat: null };
+    // La première nouvelle personne commence ; sinon on alterne
+    const premier = d.places.indexOf(nouvelles.length ? nouvelles[0] : d.premier);
+    const debut = nouvelles.length ? premier : (premier + 1) % nb;
+    d.premier = d.places[debut];
+    d.partie = { n: 0, etat: jeu.creer(debut, nb), resultat: null };
     return true;
   }
   terminer(r) {
@@ -140,7 +145,7 @@ export class Salon {
     d.partie.resultat = r;
     const gagnante = r.gagnant === null ? null : d.places[r.gagnant];
     if (gagnante) this.personne(gagnante).victoires++;
-    // Qui gagne reste, l'autre retourne en fin de file. Match nul : la personne qui a commencé cède sa place.
+    // Qui gagne reste, les autres retournent en fin de file. Match nul : la personne qui a commencé cède sa place.
     const sortantes = d.places.filter(id => (gagnante ? id !== gagnante : id === d.premier));
     d.file = [...d.file.filter(id => !sortantes.includes(id)), ...sortantes];
   }
@@ -152,7 +157,7 @@ export class Salon {
     return {
       t: 'salon', code: d.code, jeu: d.jeu,
       personnes: d.personnes.map(p => ({ id: p.id, nom: p.nom, victoires: p.victoires, la: this.connectee(p.id) })),
-      prochaines: this.prochaines(), requis: jeu.joueurs,
+      prochaines: this.prochaines(), requis: this.joueurs, formats: jeu.formats,
       tele: [...this.liens].some(l => l.tele),
       partie: d.partie && {
         n: d.partie.n, resultat: d.partie.resultat,

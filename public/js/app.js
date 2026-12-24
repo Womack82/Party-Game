@@ -4,7 +4,7 @@ import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.9'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.10'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -243,6 +243,9 @@ function htmlPersonnes(avecRetrait) {
   return `<ul class="personnes">${v.personnes.map(p => `<li class="${p.la ? '' : 'absente'}"><span>${h(p.nom)}${p.id === S.moi ? ' (toi)' : ''}</span>
     ${p.la ? (p.victoires ? `<b>${p.victoires} victoire${p.victoires > 1 ? 's' : ''}</b>` : '') : avecRetrait ? `<button class="lien" data-a="retirer" data-id="${p.id}" aria-label="Retirer ${h(p.nom)}">Absent · Retirer</button>` : '<em>Absent</em>'}</li>`).join('')}</ul>`;
 }
+const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre'];
+const attente = v => { const n = v.requis - v.prochaines.length; return n > 1 ? `En attente de ${NOMBRES[n]} autres personnes` : 'En attente d’une autre personne'; };
+const htmlFormats = v => (v.formats ? `<div class="formats" role="group" aria-label="Nombre de personnes">${v.formats.map(n => `<button data-a="format" data-id="${n}" aria-pressed="${n === v.requis}">À ${NOMBRES[n]}</button>`).join('')}</div>` : '');
 function table() { // le salon, avant la partie
   const v = S.vue, pret = v.prochaines.length >= v.requis;
   return `<main class="page salon">${entete()}
@@ -250,8 +253,8 @@ function table() { // le salon, avant la partie
       <button class="btn clair" data-a="inviter">${icone('inviter')}<span>Envoyer le lien</span></button></div>${qr()}</section>
     <section aria-labelledby="t-table"><h2 id="t-table">Autour de la table</h2>${htmlPersonnes(true)}</section>
     <section aria-labelledby="t-jeu"><h2 id="t-jeu">Le jeu</h2>
-      <div class="choix">${JEUX.map(j => affiche(j, `data-a="jeu" data-id="${j.id}" aria-pressed="${j.id === v.jeu}"`)).join('')}</div></section>
-    <div class="action"><button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? `Jouer ${jeu(v.jeu).invitation}` : 'En attente d’une autre personne'}</button>
+      <div class="choix">${JEUX.map(j => affiche(j, `data-a="jeu" data-id="${j.id}" aria-pressed="${j.id === v.jeu}"`) + (j.id === v.jeu ? htmlFormats(v) : '')).join('')}</div></section>
+    <div class="action"><button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? `Jouer ${jeu(v.jeu).invitation}` : attente(v)}</button>
     ${pret && v.personnes.filter(p => p.la).length > v.requis ? `<p>Cette partie : ${h(liste(v.prochaines.map(nomDe)))}. Qui gagne reste.</p>` : ''}</div>
   </main>`;
 }
@@ -260,7 +263,9 @@ function cadrePartie() {
 }
 function majPartie() {
   const v = S.vue, p = v.partie;
-  $('.plaques').innerHTML = [0, 1].map(plaque).join('');
+  // À quatre, ma plaque en premier, puis les autres dans l'ordre des tours
+  const nb = p.places.length, debut = nb > 2 ? p.ma ?? 0 : 0;
+  $('.plaques').innerHTML = p.places.map((_, k) => plaque((debut + k) % nb)).join('');
   const ph = $('.phrase'); ph.textContent = phrase();
   ph.classList.toggle('a-moi', !p.resultat && p.ma === p.etat.tour);
   const actif = !p.resultat && p.ma === p.etat.tour;
@@ -268,7 +273,7 @@ function majPartie() {
   const bas = $('.action'); if (!bas) return;
   const pret = v.prochaines.length >= v.requis;
   const html = p.resultat
-    ? `<button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${!pret ? 'En attente d’une autre personne' : v.prochaines.every(x => p.places.includes(x)) ? 'Rejouer' : `Suite : ${h(liste(v.prochaines.map(nomDe)))}`}</button><button class="btn contour large" data-a="accueil">Changer de jeu</button>`
+    ? `<button class="btn clair large" data-a="lancer" ${pret ? '' : 'disabled'}>${!pret ? attente(v) : v.prochaines.every(x => p.places.includes(x)) ? 'Rejouer' : `Suite : ${h(liste(v.prochaines.map(nomDe)))}`}</button><button class="btn contour large" data-a="accueil">Changer de jeu</button>`
     : p.ma === null ? `<p>Tu regardes. ${v.prochaines.length ? 'Qui gagne reste, puis la file avance.' : ''}</p>` : '<button class="lien" data-a="arreter">Arrêter la partie</button>';
   if (bas.dataset.html !== html) { bas.innerHTML = html; bas.dataset.html = html; }
 }
@@ -294,11 +299,11 @@ function rendre() {
   document.querySelector('meta[name=theme-color]').content = fond;
   garderEcran();
   if (enPartie) {
-    if (!plateau || plateau.jeu !== S.vue.jeu || plateau.ma !== S.vue.partie.ma) {
+    if (!plateau || plateau.jeu !== S.vue.jeu || plateau.ma !== S.vue.partie.ma || plateau.nb !== S.vue.partie.places.length) {
       app.innerHTML = S.ecran === 'tele' ? cadreTele() : cadrePartie(); dernierHtml = '';
       plateau?.fermer?.();
       const jouable = S.ecran !== 'tele' && S.vue.partie.ma !== null;
-      plateau = { jeu: S.vue.jeu, ma: S.vue.partie.ma, ...jeu(S.vue.jeu).creer($('.plateau'), jouable ? c => envoyer({ t: 'coup', n: S.vue.partie.n, ...c }) : null, { ma: S.vue.partie.ma, tele: S.ecran === 'tele' }) };
+      plateau = { jeu: S.vue.jeu, ma: S.vue.partie.ma, nb: S.vue.partie.places.length, ...jeu(S.vue.jeu).creer($('.plateau'), jouable ? c => envoyer({ t: 'coup', n: S.vue.partie.n, ...c }) : null, { ma: S.vue.partie.ma, tele: S.ecran === 'tele', nb: S.vue.partie.places.length }) };
       scrollTo(0, 0);
     }
     return majPartie();
@@ -341,6 +346,7 @@ const gestes = {
   recharger() { S.erreur = ''; router(); },
   son(b) { son.basculer(); b.outerHTML = htmlSon(); $('[data-a=son]').focus(); dernierHtml = ''; },
   jeu(b) { envoyer({ t: 'jeu', jeu: b.dataset.id }); },
+  format(b) { envoyer({ t: 'format', nb: Number(b.dataset.id) }); },
   lancer() { envoyer({ t: 'lancer' }); },
   accueil() { envoyer({ t: 'accueil' }); },
   retirer(b) { envoyer({ t: 'retirer', id: b.dataset.id }); },

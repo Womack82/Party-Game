@@ -11,6 +11,7 @@
   --noyer: #4a2a1a; --noyer-nuit: #1d0f08; --noyer-clair: #8a5a3a;
   --erable: #ecca92; --erable-clair: #fbe6bd; --erable-ombre: #a3763f;
   --rouge: #b3241c; --rouge-clair: #ee7360; --rouge-ombre: #6e0f0c;
+  --bleu: #5b9dff; --vert: #6db04a;
   --bouton: #ecc182; --bouton-encre: #2b160c;
   --blanc: #fff; --qr: #17120e;
   --ombre: rgba(6, 14, 10, .45); --ombre-forte: rgba(6, 8, 6, .7); --reflet: rgba(255, 240, 210, .28); --voile: rgba(6, 18, 14, .72);
@@ -100,6 +101,9 @@ section > h2 { margin-bottom: .75rem; }
 .bas { padding: 1rem var(--bord) calc(env(safe-area-inset-bottom) + .5rem); border-top: 2px solid var(--texte); }
 .rejoindre { display: flex; align-items: center; gap: .6rem; } .rejoindre label { flex: 1; white-space: nowrap; font-weight: 700; font-size: 1.125rem; } .rejoindre input { flex: none; width: min(6.4rem, 26vw); padding-inline: .7rem; font-size: 1.3rem; font-weight: 700; letter-spacing: .1em; }
 body[data-jeu=""] #app .btn, body[data-jeu=""] input { border-radius: 0; } body[data-jeu=""] input { border-color: var(--texte); } body[data-jeu=""] #app .contour { border-color: var(--texte); }
+.formats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; margin: .4rem 0 .6rem; }
+.formats button { min-height: 2.75rem; border: 2px solid var(--texte-doux); border-radius: .6rem; background: none; font-weight: 700; } .formats [aria-pressed=true] { border-color: var(--texte); background: var(--texte); color: var(--feutre-bas); }
+
 /* Dans le salon : les mêmes affiches, en petit, pour changer de jeu */
 .choix { display: grid; gap: .5rem; } .choix .affiche { min-height: 4.5rem; flex: none; padding: 0 1rem 0 3.4rem; border-radius: .6rem; } .choix .affiche-nom { font-size: 1.45rem; }
 .choix .affiche .boite-image { width: 6.4rem; margin: 0 -.6rem -1.6rem 0; align-self: flex-start; }
@@ -140,7 +144,7 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 #regles h3 { font: 700 1.1875rem/1.2 var(--corps); } #regles p { margin: .3rem 0 0; line-height: 1.45; } #regles section { display: block; padding-bottom: 1.3rem; } #regles h3 { margin: 0; } #regles svg { display: block; width: auto; height: 7.25rem; max-width: 100%; margin-top: .8rem; }
 #regles form { padding: .9rem 1.25rem 1.1rem; box-shadow: 0 -1px 0 var(--voile); }
 /* Dessins des règles */
-.d-plateau { fill: #4a1712; } .d-case { fill: #7d2f22; } .d-pion0 { fill: #e0281f; stroke: #fbe6bd; stroke-width: 1; } .d-pion1 { fill: #f3d9a6; } .d-point { fill: #ffd257; } .d-mur { fill: #f3d9a6; }
+.d-plateau { fill: #4a1712; } .d-case { fill: #7d2f22; } .d-pion0 { fill: #e0281f; stroke: #fbe6bd; stroke-width: 1; } .d-pion1 { fill: #f3d9a6; } .d-pion2 { fill: #5b9dff; } .d-pion3 { fill: #6db04a; } .d-point { fill: #ffd257; } .d-mur { fill: #f3d9a6; }
 .d-fleche { fill: none; stroke: #ffd257; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-jeu=qawale] .d-plateau { fill: #1d1a19; } [data-jeu=qawale] .d-fleche { stroke: #1d1a19; stroke-width: 2; } .d-creux { fill: #453f3b; stroke: #b58a5c; stroke-width: .8; } .d-galet0 { fill: #9b2a2a; } .d-galet1 { fill: #f3dcb8; } .d-galet2 { fill: #d09a2c; }
 #regles :is(.d-galet0, .d-galet1, .d-galet2) { stroke: #1d1a19; stroke-width: .7; }
@@ -172,12 +176,19 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 body .partie .plateau { margin-inline: -.6rem; width: auto; } body .partie .outils-3d { margin-inline: .6rem; }
 .tele-partie .plateau-3d { aspect-ratio: auto; height: 90vh; } body .tele-partie .plateau { width: 64vw; } body .tele-partie { gap: 2vw; padding-left: 2vw; }
 [data-jeu=corridor] .jeton { width: 1.35rem; height: 1.9rem; background-size: 220px; clip-path: path("M10.8 0a6.300 6.300 0 014 11.200c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200A6.300 6.300 0 0110.800 0z"); }
+.j2, .j3 { background: url(/img/erable.webp) var(--bleu); background-blend-mode: multiply; } .j3 { background-color: var(--vert); }
+[data-jeu=corridor] .j2 { clip-path: path("M10.800 0L17.200 11.200H14.800c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200H4.400z"); }
+[data-jeu=corridor] .j3 { clip-path: path("M5 4H16.600a3.600 3.600 0 010 7.200H14.800c.8 6 2.600 9.500 5.800 15.300 1 3.900-20.600 3.900-19.600 0C4.200 20.700 6 17.200 6.800 11.200H5a3.600 3.600 0 010-7.200z"); }
 .tele-partie [data-jeu=corridor] .jeton, body[data-jeu=corridor] .tele-partie .jeton { width: 1.35rem; height: 1.9rem; transform: scale(1.8); margin: 0 1vh; }
 
 body[data-jeu=qawale] .plateau-3d { aspect-ratio: 1 / .98; } body[data-jeu=qawale] dialog { background: var(--feutre-haut); } body[data-jeu=qawale] dialog::backdrop { background: rgba(29, 26, 25, .6); }
 [data-jeu=qawale] .jeton { width: 2rem; height: 1.7rem; border-radius: 58% 42% 50% 50% / 55% 48% 52% 45%; background: url(/img/erable.webp) 30% 40%/200px #7f2a2b; background-blend-mode: multiply; box-shadow: inset 0 -3px 3px rgba(0, 0, 0, .25), 0 1px 2px rgba(0, 0, 0, .4); } [data-jeu=qawale] .jeton.j1 { background-color: #fff3e4; }
 
 /* Petit écran en hauteur : tout tient sans défiler */
+/* Partie finie : plus besoin de la place des boutons de mur */
+.partie:has([data-a=lancer]) .outils-3d { min-height: 0; }
+/* À quatre : plaques plus basses, pour garder la place du plateau */
+.partie .plaques:has(.plaque:nth-child(3)) { gap: .4rem .6rem; } .partie .plaques:has(.plaque:nth-child(3)) .plaque { padding-block: .3rem; line-height: 1.2; }
 @media (max-height: 640px) { .partie { gap: .7rem; } .phrase { font-size: 1.4rem; } .partie .plateau { width: min(100%, 62vh); margin-inline: auto; } }
 
 /* ---------------------------------------------------------------- télé : tout est proportionnel à l'écran, lisible du divan */

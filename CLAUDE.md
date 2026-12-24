@@ -19,6 +19,7 @@
 ## Règles techniques
 
 - Règles nécessaires aussi sur le téléphone (cases possibles, coups interdits) : un seul fichier dans `public/js/regles/`, importé par le serveur. Le serveur revérifie toujours.
+- Nombre de personnes au choix : `formats: [2, 4]` dans `src/jeux/` ; le salon affiche « À deux / À quatre ». À quatre à Corridor, les places tournent dans le sens des aiguilles d'une montre et chacun voit le plateau depuis son côté (`coteDe`).
 - Plateaux 3D (Corridor, Qawale) : base commune dans `public/js/jeux/scene-3d.js`, qui ne redessine que si quelque chose bouge. Après un changement d'aspect, refaire les affiches : `node outils/affiches-3d.cjs`.
 - Le serveur décide de tout : il vérifie chaque coup. Une information secrète (cartes, bateaux…) ne part jamais vers un autre téléphone : utiliser `vue()`.
 - L'état d'un salon doit rester du JSON simple : il est relu quand Cloudflare réveille le salon. Pas de `setTimeout` pour un chrono de jeu (il se perd en veille) : utiliser une alarme du Durable Object.

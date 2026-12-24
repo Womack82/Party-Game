@@ -1,11 +1,11 @@
 # À faire
 
-- [ ] Corridor à quatre (5 murs chacun)
 - [ ] Prochains duels : bataille navale, dames…
 - [ ] Jeux de groupe : quiz, dessine et devine, bluff et imposteur
 
 # Fait
 
+- [x] v1.10 — Corridor à quatre : cinq murs chacun, chacun voit le plateau de son côté
 - [x] v1.9 — Nouvelle icône : « Face à face »
 - [x] v1.8 — Boutons en couleur unie, sans texture bois
 - [x] v1.7 — Le texte de l’affiche Corridor ne touche plus le plateau

@@ -1,16 +1,23 @@
-// Règles de Corridor (Quoridor), à deux. Fichier partagé : le serveur s'en sert pour valider chaque coup,
+// Règles de Corridor (Quoridor), à deux ou à quatre. Fichier partagé : le serveur s'en sert pour valider chaque coup,
 // le téléphone pour montrer les cases possibles et prévenir qu'un mur est interdit.
 //
-// Case = rangée * 9 + colonne. La place 0 part de la rangée 8 et vise la rangée 0 ; la place 1, l'inverse.
+// Case = rangée * 9 + colonne. Côtés du plateau, dans le sens des aiguilles d'une montre :
+//   0 en bas (rangée 8), 1 à gauche (colonne 0), 2 en haut (rangée 0), 3 à droite (colonne 8).
+// Chacun part du milieu de son côté et vise celui d'en face. À deux, on occupe les côtés 0 et 2.
 // Mur { o, r, c } avec r et c de 0 à 7 : posé au croisement situé en bas à droite de la case (r, c).
 //   o 'h' : entre les rangées r et r+1, le long des colonnes c et c+1.
 //   o 'v' : entre les colonnes c et c+1, le long des rangées r et r+1.
-export const N = 9, MURS = 10;
-export const but = place => (place === 0 ? 0 : N - 1);
+export const N = 9, MURS = { 2: 10, 4: 5 };
+export const coteDe = (nb, place) => (nb === 2 ? place * 2 : place);
+const DEPART = [8 * N + 4, 4 * N, 4, 4 * N + 8];
+const arrive = (cote, i) => [i < N, i % N === N - 1, i >= N * (N - 1), i % N === 0][cote];
 const PAS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 const dans = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
 
-export const creer = premier => ({ pions: [8 * N + 4, 4], murs: [], reste: [MURS, MURS], tour: premier, dernier: null });
+export function creer(premier, nb = 2) {
+  const places = [...Array(nb).keys()];
+  return { pions: places.map(p => DEPART[coteDe(nb, p)]), murs: [], reste: places.map(() => MURS[nb]), tour: premier, dernier: null };
+}
 
 const cle = (o, r, c) => o + r + c;
 const index = murs => new Set(murs.map(m => cle(m.o, m.r, m.c)));
@@ -21,28 +28,28 @@ function ferme(set, r, c, dr, dc) { // y a-t-il un mur entre (r, c) et sa voisin
 
 // Cases où ce pion peut aller, sauts compris
 export function deplacements(etat, place) {
-  const set = index(etat.murs), moi = etat.pions[place], autre = etat.pions[1 - place], cases = [];
+  const set = index(etat.murs), moi = etat.pions[place], cases = [], pris = (r, c) => etat.pions.includes(r * N + c);
   const r = Math.floor(moi / N), c = moi % N;
   for (const [dr, dc] of PAS) {
     const r1 = r + dr, c1 = c + dc;
     if (!dans(r1, c1) || ferme(set, r, c, dr, dc)) continue;
-    if (r1 * N + c1 !== autre) { cases.push(r1 * N + c1); continue; }
-    // L'autre pion est juste devant : on saute par-dessus…
+    if (!pris(r1, c1)) { cases.push(r1 * N + c1); continue; }
+    // Un autre pion est juste devant : on saute par-dessus…
     const r2 = r1 + dr, c2 = c1 + dc;
-    if (dans(r2, c2) && !ferme(set, r1, c1, dr, dc)) { cases.push(r2 * N + c2); continue; }
-    // … ou, si un mur ou le bord gêne, on passe en diagonale
+    if (dans(r2, c2) && !ferme(set, r1, c1, dr, dc) && !pris(r2, c2)) { cases.push(r2 * N + c2); continue; }
+    // … ou, si un mur, le bord ou un deuxième pion gêne, on passe en diagonale
     for (const [er, ec] of dr ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]]) {
-      if (dans(r1 + er, c1 + ec) && !ferme(set, r1, c1, er, ec)) cases.push((r1 + er) * N + c1 + ec);
+      if (dans(r1 + er, c1 + ec) && !ferme(set, r1, c1, er, ec) && !pris(r1 + er, c1 + ec)) cases.push((r1 + er) * N + c1 + ec);
     }
   }
-  return cases;
+  return [...new Set(cases)]; // deux sauts peuvent mener à la même case
 }
 
-function atteint(set, depart, rangee) {
+function atteint(set, depart, cote) {
   const vu = new Uint8Array(N * N), file = [depart]; vu[depart] = 1;
   for (let k = 0; k < file.length; k++) {
+    if (arrive(cote, file[k])) return true;
     const r = Math.floor(file[k] / N), c = file[k] % N;
-    if (r === rangee) return true;
     for (const [dr, dc] of PAS) {
       const i = (r + dr) * N + c + dc;
       if (dans(r + dr, c + dc) && !vu[i] && !ferme(set, r, c, dr, dc)) { vu[i] = 1; file.push(i); }
@@ -59,8 +66,15 @@ export function refusMur(etat, place, { o, r, c }) {
   const set = index(etat.murs), [a, b] = o === 'h' ? [[r, c - 1], [r, c + 1]] : [[r - 1, c], [r + 1, c]];
   if (set.has(cle('h', r, c)) || set.has(cle('v', r, c)) || set.has(cle(o, ...a)) || set.has(cle(o, ...b))) return 'Un autre mur est déjà là.';
   set.add(cle(o, r, c));
-  if (![0, 1].every(p => atteint(set, etat.pions[p], but(p)))) return 'Interdit : ce mur fermerait tout passage.';
+  if (!etat.pions.every((i, p) => atteint(set, i, coteDe(etat.pions.length, p)))) return 'Interdit : ce mur fermerait tout passage.';
   return null;
+}
+
+function peutJouer(etat, place) {
+  if (deplacements(etat, place).length) return true;
+  if (!etat.reste[place]) return false;
+  for (let k = 0; k < 2 * (N - 1) ** 2; k++) if (!refusMur(etat, place, { o: k % 2 ? 'v' : 'h', r: (k >> 1) >> 3, c: (k >> 1) & 7 })) return true;
+  return false;
 }
 
 export function jouer(etat, place, { depl, mur }) {
@@ -73,10 +87,12 @@ export function jouer(etat, place, { depl, mur }) {
     if (!deplacements(etat, place).includes(depl)) return false;
     etat.dernier = { place, de: etat.pions[place], a: depl }; etat.pions[place] = depl;
   }
-  etat.tour = 1 - place;
+  // À quatre, un pion entouré qui n'a plus de mur passe son tour
+  const nb = etat.pions.length;
+  etat.tour = [1, 2, 3, 4].map(k => (place + k) % nb).find(p => peutJouer(etat, p)) ?? (place + 1) % nb;
   return true;
 }
 export function resultat({ pions }) {
-  const g = [0, 1].find(p => Math.floor(pions[p] / N) === but(p));
-  return g === undefined ? null : { gagnant: g };
+  const g = pions.findIndex((i, p) => arrive(coteDe(pions.length, p), i));
+  return g < 0 ? null : { gagnant: g };
 }

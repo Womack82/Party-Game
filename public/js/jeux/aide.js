@@ -20,10 +20,12 @@ export const AIDE = {
     { titre: 'Le but', texte: 'Amène ton pion sur la rangée d’en face, n’importe quelle case, avant l’autre.' },
     { titre: 'À ton tour', texte: 'Avance ton pion d’une case, ou pose un mur. Jamais les deux. Le pion va tout droit ou de côté, pas en diagonale.',
       dessin: corridor('Un pion et les quatre cases où il peut aller', 5, 3, pion(2, 1, 0) + point(2, 0) + point(2, 2) + point(1, 1) + point(3, 1)) },
-    { titre: 'Les murs', texte: 'Tu as dix murs. Un mur bloque deux cases et reste là toute la partie. Tu peux ralentir l’autre, mais il faut toujours lui laisser un passage.',
+    { titre: 'Les murs', texte: 'Tu as dix murs, ou cinq si vous êtes quatre. Un mur bloque deux cases et reste là toute la partie. Tu peux ralentir les autres, mais il faut toujours leur laisser un passage.',
       dessin: corridor('Un mur devant le pion, qui doit faire le tour', 5, 3, mur('h', 2, 1) + pion(2, 2, 1) + fleche('M42 50H30V14M26 19l4-6 4 6')) },
     { titre: 'Face à face', texte: 'Si l’autre pion est juste devant toi, saute par-dessus. Si un mur ou le bord bloque derrière lui, passe en diagonale.',
       dessin: corridor('Un pion saute par-dessus l’autre', 5, 3, pion(1, 1, 0) + pion(2, 1, 1) + point(3, 1) + fleche('M32 22Q50 4 66 21M60 20l7 2 1-7')) },
+    { titre: 'À quatre', texte: 'Chacun part du milieu d’un côté et vise celui d’en face. On joue dans le sens des aiguilles d’une montre. On ne saute qu’un pion à la fois : s’il y en a un deuxième juste derrière, passe en diagonale.',
+      dessin: corridor('Quatre pions, un au milieu de chaque côté', 5, 5, pion(2, 4, 0) + pion(0, 2, 1) + pion(2, 0, 2) + pion(4, 2, 3) + fleche('M50 78V46M46 52l4-6 4 6')) },
   ],
   qawale: [
     { titre: 'Le but', texte: 'Aligne quatre pierres de ta couleur, vues du dessus : en rangée, en colonne ou en diagonale. Seule la pierre du haut de chaque pile compte.',

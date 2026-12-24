@@ -1,5 +1,5 @@
 import { son } from '../son.js';
-import { N, deplacements, refusMur } from '../regles/corridor.js';
+import { N, coteDe, deplacements, refusMur } from '../regles/corridor.js';
 
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const NOMS = { '-1,0': 'Vers le haut', '1,0': 'Vers le bas', '0,-1': 'Vers la gauche', '0,1': 'Vers la droite' };
@@ -7,18 +7,20 @@ const NOMS = { '-1,0': 'Vers le haut', '1,0': 'Vers le bas', '0,-1': 'Vers la ga
 export default {
   id: 'corridor',
   nom: 'Corridor',
-  resume: 'Atteins le bord d’en face. Bloque l’autre avec tes murs.',
+  resume: 'Atteins le bord d’en face, bloque avec tes murs. À deux ou à quatre.',
   image: '/img/corridor.webp',
   invitation: 'à Corridor',
   dernier: ({ dernier: d }) => d && { place: d.place, texte: d.mur ? 'pose un mur' : 'avance son pion' },
   detail: ({ reste }, i) => `${reste[i]} mur${reste[i] > 1 ? 's' : ''}`,
 
-  creer(el, jouer, { ma, tele }) {
+  creer(el, jouer, { ma, tele, nb }) {
+    // Le haut et la droite de l'écran, en rangées et colonnes, vus de mon côté
+    const [hr, hc] = [[-1, 0], [0, 1], [1, 0], [0, -1]][coteDe(nb, ma ?? 0)], [dr, dc] = [hc, -hr], enTravers = hr ? 'h' : 'v';
     el.innerHTML = `<div class="corridor plateau-3d"${jouer ? ' tabindex="0" role="application" aria-label="Plateau de Corridor. Flèches : placer un mur. Espace : le tourner. Entrée : le poser."' : ''}><p class="charge-3d">On sort le plateau…</p></div>${jouer ? '<div class="outils-3d"></div><div class="clavier-3d"></div>' : ''}`;
     const boite = el.querySelector('.corridor'), outils = el.querySelector('.outils-3d'), clavier = el.querySelector('.clavier-3d');
     let scene = null, ferme = false, attente = null, partie = null, actif = false, mur = null, pret = false, sauts = [];
 
-    import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0 })).then(s => {
+    import('./corridor-3d.js').then(m => m.creerScene(boite, { vue: tele ? 'photo' : 'jeu', place: ma ?? 0, nb })).then(s => {
       if (ferme) return s.fermer();
       scene = s; boite.querySelector('p').remove();
       if (jouer) toucher();
@@ -77,8 +79,8 @@ export default {
       });
       boite.addEventListener('keydown', e => {
         if (!actif || !partie.etat.reste[ma]) return;
-        const s = ma === 1 ? -1 : 1, f = { ArrowUp: [-s, 0], ArrowDown: [s, 0], ArrowLeft: [0, -s], ArrowRight: [0, s] }[e.key];
-        if (f) choisir(mur ? { ...mur, r: borne(mur.r + f[0], 0, N - 2), c: borne(mur.c + f[1], 0, N - 2) } : { o: 'h', r: 4, c: 4 });
+        const f = { ArrowUp: [hr, hc], ArrowDown: [-hr, -hc], ArrowLeft: [-dr, -dc], ArrowRight: [dr, dc] }[e.key];
+        if (f) choisir(mur ? { ...mur, r: borne(mur.r + f[0], 0, N - 2), c: borne(mur.c + f[1], 0, N - 2) } : { o: enTravers, r: 4, c: 4 });
         else if (e.key === ' ' && mur) choisir({ ...mur, o: mur.o === 'h' ? 'v' : 'h' });
         else if (e.key === 'Enter') poser();
         else if (e.key === 'Escape') choisir(null);
@@ -98,10 +100,10 @@ export default {
       scene.montrer(sauts);
       scene.toile.classList.toggle('jouable', a);
       if (clavier) {
-        const moi = p.etat.pions[ma], s = ma === 1 ? -1 : 1;
+        const moi = p.etat.pions[ma];
         clavier.innerHTML = sauts.map(i => {
-          const dr = (Math.floor(i / N) - Math.floor(moi / N)) * s, dc = ((i % N) - (moi % N)) * s;
-          return `<button data-case="${i}">${NOMS[`${Math.sign(dr)},${Math.sign(dc)}`] ?? `En diagonale, ${dc > 0 ? 'à droite' : 'à gauche'}`}${Math.abs(dr) + Math.abs(dc) === 2 && !(dr && dc) ? ', en sautant' : ''}</button>`;
+          const r = Math.floor(i / N) - Math.floor(moi / N), c = (i % N) - (moi % N), y = -(r * hr + c * hc), x = r * dr + c * dc;
+          return `<button data-case="${i}">${NOMS[`${Math.sign(y)},${Math.sign(x)}`] ?? `En diagonale, ${x > 0 ? 'à droite' : 'à gauche'}`}${Math.abs(y) + Math.abs(x) === 2 && !(y && x) ? ', en sautant' : ''}</button>`;
         }).join('');
       }
       dessinerOutils();

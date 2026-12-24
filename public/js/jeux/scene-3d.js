@@ -22,8 +22,8 @@ export function bloc(l, p, h, rayon, chanfrein) { // boîte aux coins et arêtes
 }
 
 
-// options : azimut et hauteur de la caméra (radians), champ (degrés), coins (points à garder dans l'image), sens (côté de la lumière)
-export async function creerBase(el, { azimut, hauteur, champ, coins, sens = 1, ombre = .4, solY = 0 }) {
+// options : azimut et hauteur de la caméra (radians), champ (degrés), coins (points à garder dans l'image), tour (angle dont la lumière suit la caméra)
+export async function creerBase(el, { azimut, hauteur, champ, coins, sens = 1, tour = sens < 0 ? Math.PI : 0, ombre = .4, solY = 0 }) {
   const rendu = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.PCFShadowMap;
@@ -39,7 +39,7 @@ export async function creerBase(el, { azimut, hauteur, champ, coins, sens = 1, o
     f.position.set(x, y, z); f.lookAt(0, 0, 0); studio.add(f);
   }
   const pm = new T.PMREMGenerator(rendu); scene.environment = pm.fromScene(studio, .03).texture; scene.environmentIntensity = .55; pm.dispose();
-  const soleil = new T.DirectionalLight(0xfff0dc, 2.6); soleil.position.set(-5 * sens, 11, -3.5 * sens);
+  const soleil = new T.DirectionalLight(0xfff0dc, 2.6); soleil.position.set(-5, 11, -3.5).applyAxisAngle(new T.Vector3(0, 1, 0), tour);
   soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.radius = 3; soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .02;
   Object.assign(soleil.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 2, far: 24 });
   scene.add(soleil, new T.AmbientLight(0xffe9d6, .35));
