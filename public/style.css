@@ -70,7 +70,8 @@ input:focus { outline: 3px solid var(--erable); outline-offset: 0; border-color:
 .erreur { padding: .75rem 1rem; border-radius: .75rem; background: var(--rouge); color: var(--blanc); }
 .reseau { position: fixed; z-index: 9; left: 50%; top: calc(env(safe-area-inset-top) + .5rem); transform: translateX(-50%); padding: .5rem 1rem; border-radius: 2rem; background: var(--erable); color: var(--encre); font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px var(--ombre); }
 dialog { width: min(24rem, calc(100% - 2rem)); padding: 1.5rem; border: 0; border-radius: 1rem; color: var(--texte); background: linear-gradient(var(--voile), var(--voile)), url(/img/noyer.webp) center/900px var(--noyer); box-shadow: 0 20px 50px var(--ombre-forte); }
-dialog::backdrop { background: var(--voile); }
+dialog::backdrop { background: var(--voile); } body[data-jeu=""] #info::backdrop { background: rgba(17, 17, 17, .55); }
+dialog ol { display: grid; gap: .6rem; margin: .9rem 0 1.4rem; padding-left: 1.4rem; }
 dialog p { margin: .5rem 0 1.25rem; } dialog form { display: grid; gap: .75rem; }
 
 /* ---------------------------------------------------------------- pages téléphone */

@@ -1,8 +1,9 @@
 // Un salon : les personnes présentes, le jeu choisi, la partie en cours et les victoires.
 // On y reste d'un jeu à l'autre, sans retaper de code. Aucune dépendance à Cloudflare : testable avec Node.
 //
-// Une connexion (« lien ») est un objet { envoyer(obj), fermer(), id, tele } fourni par le worker.
+// Une connexion (« lien ») est un objet { envoyer(obj), fermer(), actif(), id, tele, loin } fourni par le worker.
 import { JEUX } from './jeux/index.js';
+import { lireAbonnement } from './push.js';
 
 const MAX_PERSONNES = 12;
 const MAX_LIENS = 40;
@@ -16,10 +17,14 @@ export class Salon {
     // Un salon sauvegardé avec un jeu retiré depuis revient au premier jeu
     if (!Object.hasOwn(JEUX, this.d.jeu)) Object.assign(this.d, { jeu: 'corridor', partie: null, places: [] });
     this.liens = new Set();
+    this.avis = []; // notifications à envoyer : le worker les prend après chaque message
   }
 
   personne(id) { return this.d.personnes.find(p => p.id === id); }
   connectee(id) { for (const l of this.liens) if (l.id === id) return true; return false; }
+
+  // Regarde l'app en ce moment ? Un téléphone verrouillé reste parfois « connecté » un moment.
+  regarde(id) { for (const l of this.liens) if (l.id === id && !l.loin && (l.actif?.() ?? true)) return true; return false; }
 
   // ---------------------------------------------------------------- connexions
   ajouterLien(lien) {
@@ -35,8 +40,15 @@ export class Salon {
     if (m.t === 'bonjour') return this.bonjour(lien, m);
     const moi = lien.id && this.personne(lien.id);
     if (!moi) return false;
+    if (m.t === 'loin') { lien.loin = !!m.oui; return false; }
+    if (m.t === 'notif') { // s'abonner aux notifications de ce salon, ou arrêter (abo vide)
+      const abo = lireAbonnement(m.abo);
+      if ((abo?.endpoint ?? null) === (moi.abo?.endpoint ?? null) && abo?.keys.auth === moi.abo?.keys.auth) return false;
+      moi.abo = abo; return true;
+    }
+    const avant = { tour: this.aQui(), enCours: this.enCours };
     const change = this.action(moi, m);
-    if (change) this.diffuser();
+    if (change) { this.prevenir(moi, m.t, avant); this.diffuser(); }
     return change;
   }
 
@@ -63,6 +75,21 @@ export class Salon {
     lien.envoyer({ t: 'bienvenue', moi: p.id, jeton: p.jeton });
     this.diffuser();
     return true;
+  }
+  // Qui doit jouer maintenant
+  aQui() { return this.enCours ? this.d.places[this.d.partie.etat.tour] : null; }
+  // Prépare une notification pour qui n'a pas l'app sous les yeux : son tour arrive, ou la partie vient de finir
+  prevenir(moi, geste, avant) {
+    const d = this.d, nom = JEUX[d.jeu].nom, tour = this.aQui();
+    const ajouter = (id, titre, texte) => {
+      const p = this.personne(id);
+      if (p?.abo && id !== moi.id && !this.regarde(id)) this.avis.push({ id, abo: p.abo, avis: { titre, texte, chemin: '/' + d.code, sujet: 'salon-' + d.code } });
+    };
+    if (tour && (tour !== avant.tour || !avant.enCours)) {
+      ajouter(tour, 'À toi de jouer', geste === 'coup' ? `${moi.nom} a joué à ${nom}.` : geste === 'lancer' ? `${moi.nom} a lancé une partie de ${nom}.` : `La partie de ${nom} continue.`);
+    } else if (avant.enCours && !this.enCours && d.partie) {
+      for (const id of d.places) ajouter(id, 'Partie terminée', geste === 'coup' ? `${moi.nom} a joué le dernier coup à ${nom}.` : `${moi.nom} a abandonné à ${nom}.`);
+    }
   }
   nomLibre(nom) {
     const pris = new Set(this.d.personnes.map(p => cle(p.nom)));

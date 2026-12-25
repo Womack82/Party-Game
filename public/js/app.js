@@ -4,7 +4,7 @@ import { AIDE } from './jeux/aide.js';
 import { son } from './son.js';
 import qrcode from './qrcode.js';
 
-const VERSION = 'v1.19'; // à changer à chaque modification, en même temps que version.json
+const VERSION = 'v1.20'; // à changer à chaque modification, en même temps que version.json
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -137,6 +137,8 @@ function recevoir(m) {
   if (m.t === 'refus') { S.erreurSuivante = m.raison; return aller('/', true); }
   if (m.t === 'bienvenue') {
     S.moi = m.moi; garderJeton('s' + S.code, m.jeton); memoire.ecrire('dernier', S.code);
+    if (N.actives) N.envoyer().catch(() => {});
+    if (document.visibilityState !== 'visible') signalerLoin();
     if (S.jeuVoulu) { envoyer({ t: 'jeu', jeu: S.jeuVoulu }); S.jeuVoulu = null; }
     return;
   }
@@ -178,6 +180,41 @@ async function garderEcran() {
   try { verrou = await navigator.wakeLock.request('screen'); } catch {}
 }
 
+// ------------------------------------------------------------------ notifications
+// Actives d'office (demande d'Alex) : aucun bouton, le téléphone demande l'autorisation au premier toucher dans un salon.
+// Sur iPhone, elles ne marchent que si l'app est ajoutée à l'écran d'accueil : on l'explique une seule fois.
+const N = {
+  possible: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  get actives() { return this.possible && Notification.permission === 'granted'; },
+  async abonnement() {
+    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+    const { cle } = await (await fetch('/api/notifications')).json();
+    const options = { userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(cle.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
+    try { return await reg.pushManager.subscribe(options); }
+    catch (e) { const vieux = await reg.pushManager.getSubscription(); if (!vieux) throw e; await vieux.unsubscribe(); return reg.pushManager.subscribe(options); }
+  },
+  async envoyer() { const abo = (await this.abonnement()).toJSON(); envoyer({ t: 'notif', abo: { endpoint: abo.endpoint, keys: abo.keys } }); },
+};
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.chemin && e.data.chemin !== location.pathname) aller(e.data.chemin); });
+const signalerLoin = () => envoyer({ t: 'loin', oui: document.visibilityState !== 'visible' });
+document.addEventListener('visibilitychange', signalerLoin);
+let autorisationDemandee = false;
+app.addEventListener('click', async () => {
+  if (S.ecran !== 'salon' || !S.vue || !N.possible || Notification.permission !== 'default' || autorisationDemandee) return;
+  autorisationDemandee = true;
+  if (await Notification.requestPermission() === 'granted') N.envoyer().catch(() => {}); // tout de suite après le toucher, sinon l'iPhone refuse
+});
+function expliquerIphone() {
+  const iphone = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // un iPad se présente comme un Mac
+  if (N.possible || !iphone || navigator.standalone || memoire.lire('aide-notif') || $('dialog[open]')) return;
+  memoire.ecrire('aide-notif', true);
+  expliquer('Pour savoir quand c’est à toi', ['Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».', 'Ferme l’onglet Safari, puis ouvre Party Game avec sa nouvelle icône.', `Tape le code ${S.code || S.dernierCode} et le même prénom : tu retrouves ta place.`, 'Accepte les notifications.']);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && enJeu()) expliquerIphone(); }); // de retour en pleine partie
+function expliquer(titre, lignes) {
+  $('#i-titre').textContent = titre; $('#i-texte').innerHTML = lignes.map(l => `<li>${l.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')}</li>`).join(''); $('#info').showModal();
+}
+
 // ------------------------------------------------------------------ morceaux d'écran
 const htmlErreur = () => `<p class="erreur" role="alert">${h(S.erreur)}</p>`;
 const htmlSon = () => `<button class="rond" data-a="son" aria-label="${son.actif ? 'Couper le son' : 'Remettre le son'}">${icone(son.actif ? 'son' : 'muet')}</button>`;
@@ -202,7 +239,7 @@ function phrase() {
     return g === p.ma ? 'Tu as gagné !' : `${nomDe(p.places[g])} gagne !`;
   }
   const absent = enAttente();
-  if (absent) return `On attend le retour de ${nomDe(absent)}.`;
+  if (absent && p.etat.tour !== p.ma) return `On attend le retour de ${nomDe(absent)}.`;
   return p.etat.tour === p.ma ? 'À toi de jouer' : `Au tour de ${nomDe(p.places[p.etat.tour])}`;
 }
 const plaque = i => {
@@ -367,7 +404,7 @@ const gestes = {
     if (enJeu()) {
       const choix = await demander('Quitter la partie ?', `Garde ta place pour la reprendre depuis l’accueil. Ou abandonne : ${aDeux() ? 'l’autre personne gagne' : 'les autres continuent sans toi'}.`, 'Abandonner et quitter', true);
       if (!choix) return;
-      if (choix === 'garder') return aller('/');
+      if (choix === 'garder') { S.dernierCode = S.code; aller('/'); return expliquerIphone(); }
     }
     envoyer({ t: 'quitter' }); garderJeton('s' + S.code, null); memoire.ecrire('dernier', null);
     aller('/');
