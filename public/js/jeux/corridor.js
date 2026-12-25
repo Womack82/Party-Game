@@ -2,6 +2,10 @@ import { son } from '../son.js';
 import { N, coteDe, deplacements, refusMur } from '../regles/corridor.js';
 
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+// L'aide sous le plateau disparaît après trois coups joués sur ce téléphone
+const CLE = 'party-game-coups-corridor';
+const coupsJoues = () => { try { return Number(localStorage.getItem(CLE)) || 0; } catch { return 0; } };
+const compterCoup = () => { try { if (coupsJoues() < 3) localStorage.setItem(CLE, coupsJoues() + 1); } catch {} };
 const NOMS = { '-1,0': 'Vers le haut', '1,0': 'Vers le bas', '0,-1': 'Vers la gauche', '0,1': 'Vers la droite' };
 
 export default {
@@ -38,7 +42,7 @@ export default {
       const html = !actif ? '' : mur
         ? `<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn contour" data-o="tourner">Tourner</button><button class="btn clair" data-o="poser" ${refus ? 'disabled' : ''}>Valider</button></div><p role="status">${refus || 'Glisse le doigt pour le déplacer.'}</p>`
         : vise !== null ? '<div><button class="btn contour" data-o="annuler">Annuler</button><button class="btn clair" data-o="valider">Valider</button></div><p role="status">Le coup te convient ?</p>'
-        : `<p>Touche un point pour avancer${partie.etat.reste[ma] ? ' ou glisse un mur sur le plateau' : ''}.</p>`;
+        : coupsJoues() >= 3 ? '' : `<p>Touche un point pour avancer${partie.etat.reste[ma] ? ' ou glisse un mur sur le plateau' : ''}.</p>`;
       if (outils.dataset.html !== html) { outils.innerHTML = html; outils.dataset.html = html; }
       const n = partie.etat.reste[ma] - (mur || porte ? 1 : 0); scene?.reserve(n); boite.dataset.reserve = n;
     }
@@ -116,6 +120,7 @@ export default {
 
     function maj(p, a) {
       const neuf = !partie || p.n < partie.n || (p.n === 0 && partie.n !== 0);
+      if (jouer && partie && p.n === partie.n + 1 && p.etat.dernier?.place === ma) compterCoup();
       const efface = !a || partie?.n !== p.n; if (efface) mur = null;
       partie = p; actif = a;
       if (!scene) { attente = [p, a]; return; }

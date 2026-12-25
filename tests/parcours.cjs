@@ -71,6 +71,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   const aMoi = async p => (await p.locator('.phrase').innerText()) === 'À toi de jouer';
   if (await aMoi(b)) await ecarter(b);
   while (faits < 4) { await clavier(a, 'Vers le haut'); faits++; await ecarter(b); }
+  await phrase(a, 'À toi de jouer'); assert.equal(await a.locator('text=Touche un point').count(), 0, 'l’aide disparaît après trois coups'); await photo(a, 'cor-5b-sans-aide');
   // Coupure : Maëlle recharge sa page et retrouve sa place ; une troisième personne regarde
   await a.reload(); await a.locator('.corridor canvas').waitFor({ timeout: 15000 });
   const c = await ouvrir('c', iphone);
@@ -78,7 +79,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
   assert.equal(await c.locator('.clavier-3d').count(), 0);
   while (faits < 8) { await clavier(a, 'Vers le haut'); if (++faits < 8) await ecarter(b); }
   await phrase(a, 'Tu as gagné'); await phrase(b, 'Maëlle gagne'); await phrase(tele, 'Maëlle gagne');
-  await photo(a, 'cor-6-victoire'); await photo(tele, 'tele-4-victoire');
+  await photo(a, 'cor-6-victoire'); await photo(b, 'cor-7-defaite'); await photo(tele, 'tele-4-victoire');
 
   // Qui gagne reste : Inès remplace Théo et commence
   await b.click('[data-a=lancer]'); await phrase(c, 'À toi de jouer'); await b.locator('text=Tu regardes').waitFor();

@@ -51,7 +51,7 @@ const BASE = process.env.BASE || 'http://localhost:8787', DOSSIER = process.argv
     assert.ok(Q.jouer(etat, place, m)); place = 1 - place; n++;
   }
   const g = Q.resultat(etat).gagnant; console.log('coups :', n, 'gagne :', g);
-  if (g !== null) { await (g ? b : a).locator('.phrase', { hasText: 'Tu as gagné' }).waitFor(); await photo(a, 'qaw-5-victoire'); }
+  if (g !== null) { await (g ? b : a).locator('.phrase', { hasText: 'Tu as gagné' }).waitFor(); await photo(g ? b : a, 'qaw-5-victoire'); await photo(g ? a : b, 'qaw-7-defaite'); }
   await b.setViewportSize({ width: 320, height: 568 }); await photo(b, 'qaw-6-petit');
   assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement horizontal');
   assert.deepEqual(erreurs, []); console.log('Parcours Qawale réussi'); await nav.close();

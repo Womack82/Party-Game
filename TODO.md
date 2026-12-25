@@ -6,6 +6,7 @@
 
 # Fait
 
+- [x] v1.19 — Corridor : l'aide « Touche un point… » disparaît après trois coups
 - [x] v1.18 — La partie tient dans l'écran sans défiler ; plus de zoom ; accueil : « Rejoindre » sous « Règles », plateaux 20 % plus petits
 - [x] v1.17 — Corridor : deux fois plus d'espace entre le plateau et les murs
 - [x] v1.16 — Corridor : murs plus bas, plateau plus grand
